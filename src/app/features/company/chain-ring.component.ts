@@ -1,4 +1,7 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { Component, computed, inject, input } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { money } from '../../core/format';
 import { I18nService } from '../../core/i18n';
 import { ThemeService } from '../../core/theme.service';
 import { MyChain } from '../../core/models';
@@ -40,26 +43,24 @@ interface RingView {
 
 @Component({
   selector: 'app-chain-ring',
-  standalone: true,
   template: `
-    <svg [attr.viewBox]="'0 0 ' + vm().w + ' ' + vm().h" class="ring" role="img">
+    <svg [attr.viewBox]="'0 0 ' + vm().w + ' ' + vm().h" class="ring" aria-hidden="true">
       @for (a of vm().arcs; track $index) {
         <path [attr.d]="a.d" fill="none" [attr.stroke]="a.stroke"
           [attr.stroke-width]="a.cls === 'ghost' ? 3 : 15"
           stroke-linecap="round"
           [attr.stroke-dasharray]="a.cls === 'ghost' ? '7 7' : null" />
         @if (a.chevron; as cv) {
-          <path d="M -3 -8 L 5 0 L -3 8" fill="none" [attr.stroke]="chevColor()"
-            stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+          <path d="M -2.5 -4.5 L 2.5 0 L -2.5 4.5" fill="none" [attr.stroke]="chevColor()"
+            stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
             [attr.transform]="'translate(' + cv.x + ' ' + cv.y + ') rotate(' + cv.rot + ')'" />
         }
         @if (a.pill; as p) {
           <g [attr.transform]="'translate(' + p.x + ' ' + p.y + ')'">
             <rect [attr.x]="-p.w / 2" y="-11" [attr.width]="p.w" height="22" rx="11"
               [attr.fill]="pillBg()" [attr.stroke]="pillBorder()" />
-            <text text-anchor="middle" dy="3.5" font-size="10"
-              [attr.font-weight]="p.privateText ? 500 : 700"
-              [attr.font-style]="p.privateText ? 'italic' : 'normal'"
+            <text text-anchor="middle" dy="4" font-size="11.5"
+              [attr.font-weight]="p.privateText ? 500 : 650"
               [attr.fill]="p.privateText ? subColor() : inkColor()">{{ p.text }}</text>
           </g>
         }
@@ -86,9 +87,9 @@ interface RingView {
         }
         @if (n.label) {
           <text [attr.x]="n.lx" [attr.y]="n.ly + n.nameY" [attr.text-anchor]="n.anchor"
-            font-size="11.5" font-weight="700" [attr.fill]="inkColor()">{{ n.label }}</text>
+            font-size="13" font-weight="600" [attr.fill]="inkColor()">{{ n.label }}</text>
           <text [attr.x]="n.lx" [attr.y]="n.ly + n.subY" [attr.text-anchor]="n.anchor"
-            font-size="9.5" [attr.fill]="subColor()">{{ n.sub }}</text>
+            font-size="11.5" [attr.fill]="subColor()">{{ n.sub }}</text>
         }
       }
     </svg>
@@ -112,20 +113,21 @@ export class ChainRingComponent {
 
   private readonly theme = inject(ThemeService);
   private readonly i18n = inject(I18nService);
+  private readonly narrow = toSignal(inject(BreakpointObserver).observe('(max-width: 640px)'));
 
   protected readonly inkColor = computed(() =>
-    this.theme.isDark() ? '#e6e9f2' : '#23293a',
+    this.theme.isDark() ? '#f2f3f5' : '#17191d',
   );
   protected readonly subColor = computed(() =>
-    this.theme.isDark() ? '#9aa3b8' : '#6b7280',
+    this.theme.isDark() ? '#aab0b9' : '#535a62',
   );
-  protected readonly pillBg = computed(() => (this.theme.isDark() ? '#23293a' : '#ffffff'));
+  protected readonly pillBg = computed(() => (this.theme.isDark() ? '#202328' : '#ffffff'));
   protected readonly pillBorder = computed(() =>
-    this.theme.isDark() ? '#3d465c' : '#e3e6ee',
+    this.theme.isDark() ? '#4a5059' : '#d3d9de',
   );
-  protected readonly chevColor = computed(() => '#f5f0ea');
+  protected readonly chevColor = computed(() => '#ffffff');
   protected readonly lockColor = computed(() =>
-    this.theme.isDark() ? '#8fa2c7' : '#9aa3b8',
+    this.theme.isDark() ? '#aab0b9' : '#6a727b',
   );
 
   protected readonly vm = computed<RingView>(() => this.build());
@@ -135,6 +137,8 @@ export class ChainRingComponent {
     const isCycle = chain.kind === 'cycle';
     const n = chain.labels.length;
     const dark = this.theme.isDark();
+    // En el celular quedan las iniciales: los nombres completos están en la lista de tramos.
+    const compact = this.narrow()?.matches ?? false;
     this.i18n.lang(); // re-render al cambiar idioma
 
     // posicion de "yo" dentro del orden de la cadena
@@ -152,7 +156,7 @@ export class ChainRingComponent {
 
     // geometria relativa al centro: primero mido cuanto espacio
     // necesitan las etiquetas y despues fijo el viewBox exacto
-    const ringR = Math.max(104, 24 * total);
+    const ringR = compact ? Math.max(100, 18 * total) : Math.max(104, 24 * total);
 
     const deg2rad = (d: number) => (d * Math.PI) / 180;
     const nodeAngle = (pos: number) => -90 + (360 / total) * pos;
@@ -163,19 +167,19 @@ export class ChainRingComponent {
     });
     const textW = (s: string, pxPerChar: number) => s.length * pxPerChar;
 
-    const meFill = '#23293a';
-    const cpFill = '#b5653f';
-    const meStroke = '#cf8a63';
-    const anonFill = dark ? '#23293a' : '#ffffff';
-    const anonStroke = dark ? '#5f6b85' : '#c3c9d8';
-    const ghostStroke = dark ? '#5f6b85' : '#b9bfcc';
+    // Lo propio va en cobre, las contrapartes en grafito y lo ajeno en gris.
+    const meFill = '#a4532f';
+    const cpFill = dark ? '#59606a' : '#17191d';
+    const anonFill = dark ? '#202328' : '#ffffff';
+    const anonStroke = dark ? '#7b838e' : '#8a929b';
+    const ghostStroke = dark ? '#7b838e' : '#8a929b';
 
     const nodes: RingNode[] = order.map((idx, pos) => {
       const label = chain.labels[idx];
       const anonymous = label.startsWith('Empresa de ');
       const isMe = idx === meIdx;
       const ang = nodeAngle(pos);
-      const rad = isMe ? 34 : 31;
+      const rad = (isMe ? 34 : 31) - (compact && total > 5 ? 8 : 0);
       const p = relAt(ang, ringR);
       const sub = isMe
         ? this.i18n.t('dash.you')
@@ -207,13 +211,13 @@ export class ChainRingComponent {
         y: p.y,
         r: rad,
         fill: anonymous ? anonFill : isMe ? meFill : cpFill,
-        stroke: isMe ? meStroke : anonymous ? anonStroke : '#f5f0ea',
-        strokeWidth: isMe ? 5 : anonymous ? 1.5 : 0,
+        stroke: anonymous ? anonStroke : 'none',
+        strokeWidth: anonymous ? 1.5 : 0,
         dashed: false,
         initials: anonymous ? '' : this.initialsOf(label),
         lock: anonymous,
         ghost: false,
-        label,
+        label: compact ? '' : label,
         sub,
         lx: lp.x,
         ly: lp.y,
@@ -249,8 +253,8 @@ export class ChainRingComponent {
     // arcos entre posiciones consecutivas, con gap angular alrededor de cada nodo
     const gapFor = (pos: number) => (((pos < n ? nodes[pos].r : 24) + 13) / ringR) * (180 / Math.PI);
 
-    const mineStroke = dark ? '#8fa2c7' : '#23293a';
-    const privStroke = '#b5653f';
+    const mineStroke = '#a4532f';
+    const privStroke = dark ? '#59606a' : '#a9b1b9';
     const arcs: RingArc[] = [];
 
     const addArc = (from: number, to: number, label: string, cls: RingArc['cls']) => {
@@ -262,8 +266,9 @@ export class ChainRingComponent {
       const am = (a1 + a2) / 2;
       const cm = relAt(am, ringR);
       const ap = a1 + 0.35 * (a2 - a1);
-      const pp = relAt(ap, ringR + 42);
-      const pillW = label ? textW(label, 6.4) + 20 : 0;
+      const pillW = label ? textW(label, 6.6) + 22 : 0;
+      // A los costados la etiqueta se aleja según su ancho para no tapar el arco.
+      const pp = relAt(ap, ringR + 26 + (Math.abs(Math.cos(deg2rad(ap))) * pillW) / 2);
       arcs.push({
         d: `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} A ${ringR} ${ringR} 0 0 1 ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`,
         cls,
@@ -277,7 +282,9 @@ export class ChainRingComponent {
 
     edges.forEach((e, k) => {
       addArc(k, (k + 1) % total,
-        e.balance !== null ? `Bs ${this.fmt(e.balance)}` : this.i18n.t('dash.privateAmount'),
+        e.balance !== null
+          ? money(Number(e.balance), this.i18n.lang(), chain.currency)
+          : this.i18n.t('dash.privateAmount'),
         e.balance !== null ? 'mine' : 'priv');
     });
     if (!isCycle) {
@@ -286,15 +293,16 @@ export class ChainRingComponent {
     }
 
     // viewBox calculado para que nada se recorte
-    let needX = ringR + 60;
-    let needTop = ringR + 60;
-    let needBottom = ringR + 60;
+    const margin = compact ? 42 : 60;
+    let needX = ringR + margin;
+    let needTop = ringR + margin;
+    let needBottom = ringR + margin;
     for (const nd of nodes) {
       needX = Math.max(needX, Math.abs(nd.x) + nd.r + 8);
       needTop = Math.max(needTop, -nd.y + nd.r + 8);
       needBottom = Math.max(needBottom, nd.y + nd.r + 8);
       if (nd.label) {
-        const labelW = Math.max(textW(nd.label, 6.6), textW(nd.sub, 5.3));
+        const labelW = Math.max(textW(nd.label, 7.4), textW(nd.sub, 6.2));
         const half = nd.anchor === 'middle' ? labelW / 2 : labelW;
         needX = Math.max(needX, Math.abs(nd.lx) + half + 6);
         needTop = Math.max(needTop, -(nd.ly + nd.nameY) + 14);
@@ -347,9 +355,5 @@ export class ChainRingComponent {
       .slice(0, 2)
       .map((wd) => wd[0].toUpperCase())
       .join('');
-  }
-
-  private fmt(v: string): string {
-    return Number(v).toLocaleString('es-BO', { maximumFractionDigits: 0 });
   }
 }

@@ -1,0 +1,117 @@
+<div class="layout">
+  <div class="head">
+    <h2>{{ copy().title }}</h2>
+    <a routerLink="/guia">{{ copy().guide }}</a>
+  </div>
+
+  <ol class="steps">
+    <li>
+      <div class="words">
+        <h3>{{ copy().steps[0].title }}</h3>
+        <p>{{ copy().steps[0].text }}</p>
+      </div>
+      <div class="exhibit sheet">
+        <p class="file">{{ copy().file }}</p>
+        <table>
+          <thead>
+            <tr>
+              @for (c of copy().columns; track c) {
+                <th scope="col">{{ c }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of rows(); track r.nit) {
+              <tr>
+                <td>{{ r.collect ? copy().collect : copy().pay }}</td>
+                <td>{{ r.nit }}</td>
+                <td>{{ r.amount }}</td>
+                <td>{{ r.due }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </li>
+
+    <li>
+      <div class="words">
+        <h3>{{ copy().steps[1].title }}</h3>
+        <p>{{ copy().steps[1].text }}</p>
+      </div>
+      <div class="exhibit map">
+        <svg viewBox="0 0 600 350" role="img" [attr.aria-label]="copy().map">
+          <defs>
+            <marker id="how-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+              <path d="M1 1L8 5L1 9" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </marker>
+          </defs>
+          @for (e of otherEdges; track $index) {
+            <line class="edge" [attr.x1]="e[0]" [attr.y1]="e[1]" [attr.x2]="e[2]" [attr.y2]="e[3]" />
+          }
+          @for (n of otherNodes; track $index) {
+            <circle class="node" [attr.cx]="n[0]" [attr.cy]="n[1]" r="9" />
+          }
+          @for (n of map(); track n.name) {
+            <line
+              class="edge-circle"
+              marker-end="url(#how-arrow)"
+              [attr.x1]="n.line.x1"
+              [attr.y1]="n.line.y1"
+              [attr.x2]="n.line.x2"
+              [attr.y2]="n.line.y2"
+            />
+            <circle class="node-circle" [attr.cx]="n.x" [attr.cy]="n.y" r="15" />
+            <text [attr.x]="n.x + n.label.dx" [attr.y]="n.y + n.label.dy" [attr.text-anchor]="n.label.anchor">{{ n.name }}</text>
+          }
+        </svg>
+      </div>
+    </li>
+
+    <li>
+      <div class="words">
+        <h3>{{ copy().steps[2].title }}</h3>
+        <p>{{ copy().steps[2].text }}</p>
+      </div>
+      <div class="exhibit proposal">
+        <p class="for">{{ copy().proposalFor }}</p>
+        <dl>
+          <div class="gain">
+            <dt>{{ copy().cancelled }}</dt>
+            <dd>{{ perDebt() }}</dd>
+          </div>
+          <div>
+            <dt>{{ copy().forgone }}</dt>
+            <dd>{{ perDebt() }}</dd>
+          </div>
+        </dl>
+        <p class="net">{{ copy().net }}</p>
+        <p class="choices" aria-hidden="true">
+          <span class="yes">{{ copy().accept }}</span>
+          <span>{{ copy().reject }}</span>
+        </p>
+      </div>
+    </li>
+
+    <li>
+      <div class="words">
+        <h3>{{ copy().steps[3].title }}</h3>
+        <p>{{ copy().steps[3].text }}</p>
+      </div>
+      <div class="exhibit votes">
+        <app-votes-ring [total]="votes().length" [done]="acceptedCount()" />
+        <div>
+          <p class="tally">{{ copy().votes }}</p>
+          <ul>
+            @for (v of votes(); track v.name) {
+              <li [class.waiting]="!v.accepted">
+                <span>{{ v.name }}</span>
+                <span>{{ v.accepted ? copy().accepted : copy().pending }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
+    </li>
+  </ol>
+</div>

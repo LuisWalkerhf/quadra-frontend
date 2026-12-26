@@ -1,0 +1,213 @@
+:host {
+  --q-focus: var(--q-copper-pale);
+  display: block;
+  color: #f2f3f5;
+}
+
+.intro {
+  max-width: 760px;
+}
+
+h2 {
+  margin: 0 0 16px;
+  font-size: clamp(2.125rem, 5.4vw, 5rem);
+  font-weight: 640;
+  font-stretch: 112%;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+
+.intro p {
+  max-width: 52ch;
+  margin: 0;
+  color: #b9bec6;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+fieldset {
+  margin: clamp(36px, 5vw, 64px) 0 20px;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 12px;
+  padding: 0;
+  color: #b9bec6;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+label {
+  position: relative;
+  cursor: pointer;
+}
+
+input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+label span {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: var(--q-radius-pill);
+  box-shadow: inset 0 0 0 1.5px #59606a;
+  font-weight: 600;
+}
+
+input:checked + span {
+  background: #fff;
+  color: var(--q-ink);
+  box-shadow: none;
+}
+
+input:focus-visible + span {
+  outline: 3px solid var(--q-focus);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  label:hover input:not(:checked) + span {
+    background: #2a2e35;
+  }
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: clamp(1.0625rem, 1.6vw, 1.375rem);
+}
+
+th {
+  padding: 12px 20px;
+  color: #b9bec6;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-align: left;
+}
+
+td {
+  height: 76px;
+  padding: 12px 20px;
+  border-top: 1px solid #33383f;
+  color: #b9bec6;
+}
+
+th:not(:first-child),
+td:not(:first-child) {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.party {
+  color: #fff;
+  font-weight: 600;
+}
+
+.party.hidden {
+  color: #b9bec6;
+  font-weight: 450;
+}
+
+.mine td {
+  background: #262a30;
+}
+
+.mine td:first-child {
+  border-radius: var(--q-radius) 0 0 var(--q-radius);
+}
+
+.mine td:last-child {
+  border-radius: 0 var(--q-radius) var(--q-radius) 0;
+}
+
+.mine strong {
+  color: var(--q-copper-pale);
+  font-weight: 660;
+}
+
+/* Bloque tapado, como un dato tachado en un documento */
+.private {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 6px;
+  background: #0c0d0f;
+  color: #a5abb4;
+  font-size: 0.9375rem;
+}
+
+.note {
+  max-width: 62ch;
+  margin: 24px 0 0;
+  color: #b9bec6;
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  label span {
+    justify-content: center;
+    padding: 0 10px;
+  }
+
+  thead {
+    display: none;
+  }
+
+  tbody,
+  tr {
+    display: block;
+  }
+
+  tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
+    padding: 16px;
+    border-top: 1px solid #33383f;
+  }
+
+  tr.mine {
+    border: 0;
+    border-radius: var(--q-radius);
+    background: #262a30;
+  }
+
+  td,
+  .mine td:first-child {
+    display: block;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    line-height: 1.35;
+  }
+
+  td:first-child {
+    grid-column: 1 / -1;
+  }
+
+  td:nth-child(2) {
+    text-align: left;
+  }
+
+  /* En el teléfono la columna «Se cancela» repetiría el mismo monto cuatro veces */
+  td:nth-child(3) {
+    display: none;
+  }
+}

@@ -1,59 +1,60 @@
-# QuadraFrontend
+# Quadra: frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.3.
+Aplicación web de Quadra: la portada pública y los paneles de empresa y de administración. Está hecha
+con Angular 22 y Angular Material, y usa la API de
+[quadra-backend](https://github.com/rdiegomg/quadra-backend).
 
-## Development server
-
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Empezar
 
 ```bash
-ng generate component component-name
+npm install
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Abre en `http://localhost:4200` y espera la API en `http://localhost:8000/api`. La portada y la guía
+funcionan sin la API.
 
-```bash
-ng generate --help
+| Comando | Qué hace |
+| --- | --- |
+| `npm start` | Servidor de desarrollo |
+| `npm run build` | Versión de producción en `dist/` |
+| `npm test` | Pruebas |
+
+Las direcciones de la API están en `src/environments/`. En producción hay dos: la real y la del modo
+demo.
+
+## Dónde está cada cosa
+
+```
+src/
+  styles.css                 Tokens de diseño y clases compartidas
+  material-theme.scss        Base de Angular Material
+  app/
+    app.*                    Encabezado, menú y aviso de modo demo
+    core/                    API, sesión, idioma, tema y formatos
+      format.ts              Pipes de montos y fechas
+      i18n.ts                Textos de la app en español e inglés
+    shared/                  Logo y anillo de votos
+    features/
+      landing/               Portada
+      guide/                 Guía de uso
+      auth/                  Ingreso y registro
+      company/               Panel de empresa, obligaciones, mapa, acta
+      admin/                 Panel y red del administrador
 ```
 
-## Building
+## Cambios frecuentes
 
-To build the project run:
+- **Textos de la portada:** `features/landing/landing.content.ts`.
+- **Empresas y montos del ejemplo de la portada:** `features/landing/sample-circle.ts`. El círculo, el
+  mapa, la vista de privacidad y el acta se calculan desde ahí.
+- **Textos de la guía:** `features/guide/guide.content.ts`.
+- **Textos del resto de la app:** `core/i18n.ts`. Cada clave va en español y en inglés.
+- **Colores, tamaños y formas:** `src/styles.css`.
 
-```bash
-ng build
-```
+Antes de hacer una pantalla nueva, leé [DESIGN.md](DESIGN.md).
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## Publicación
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Vercel usa la configuración de `vercel.json`. La imagen para compartir en redes es
+`public/assets/og.png`. Si cambia el dominio, actualizá las direcciones `og:` de `src/index.html`.

@@ -1,0 +1,40 @@
+<figure class="figure">
+  <div class="ring">
+    <p class="sr-only">{{ copy().description }}</p>
+    <ul class="sr-only">
+      @for (a of arcs(); track $index) {
+        <li>{{ a.sentence }}</li>
+      }
+    </ul>
+
+    <svg viewBox="0 0 1000 1000" fill="none" aria-hidden="true">
+      @for (a of arcs(); track $index) {
+        <path class="trace" [class.on]="settled()" [attr.d]="a.path" />
+        @if (!a.settled) {
+          <path class="arc" [attr.data-arc]="$index" [attr.d]="a.path" [attr.stroke-width]="a.width" />
+          <path class="chevron" [attr.data-arc]="$index" d="M-7 -13L6 0L-7 13" [attr.transform]="a.chevron" />
+        }
+      }
+    </svg>
+
+    <div class="labels" aria-hidden="true">
+      @for (a of arcs(); track $index) {
+        <span class="company" [attr.data-at]="$index">{{ a.company }}</span>
+        <span class="amount" [class.settled]="a.settled" [attr.data-at]="$index">{{ a.amount }}</span>
+      }
+    </div>
+
+    <div class="center">
+      <strong aria-hidden="true">{{ total() }}</strong>
+      <span aria-hidden="true">{{ settled() ? copy().after : copy().before }}</span>
+      <button type="button" class="q-btn" [class.q-btn--ink]="!settled()" [class.q-btn--ghost]="settled()" (click)="toggle()">
+        {{ settled() ? copy().reset : copy().action }}
+      </button>
+    </div>
+  </div>
+
+  <figcaption>
+    <span class="result" [class.on]="settled()" role="status">{{ settled() ? result() : '' }}</span>
+    <span class="note">{{ note() }}</span>
+  </figcaption>
+</figure>

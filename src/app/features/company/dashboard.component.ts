@@ -1,13 +1,12 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth/auth.service';
+import { DayPipe, MoneyPipe } from '../../core/format';
 import { I18nService, TranslatePipe } from '../../core/i18n';
 import {
   Company,
@@ -15,21 +14,22 @@ import {
   MyChain,
   Opportunity,
 } from '../../core/models';
+import { VotesRingComponent } from '../../shared/votes-ring.component';
 import { ActaDialogComponent } from './acta-dialog.component';
 import { ChainRingComponent } from './chain-ring.component';
 
 @Component({
   selector: 'app-dashboard',
   imports: [
-    DatePipe,
-    DecimalPipe,
     MatButtonModule,
-    MatCardModule,
     MatIconModule,
     MatDialogModule,
     MatSnackBarModule,
     RouterLink,
     ChainRingComponent,
+    VotesRingComponent,
+    DayPipe,
+    MoneyPipe,
     TranslatePipe,
   ],
   templateUrl: './dashboard.component.html',
@@ -51,22 +51,17 @@ export class DashboardComponent {
   readonly expanded = signal<number | null>(null);
   readonly responding = signal<number | null>(null);
 
+  /** Cadenas que todavía se pueden compensar: las ejecutadas o rechazadas no suman. */
+  readonly openChains = computed(() =>
+    this.chains().filter((c) => c.proposal_status === null || c.proposal_status === 'PENDING'),
+  );
+
   readonly compensableTotal = computed(() =>
-    this.chains().reduce(
+    this.openChains().reduce(
       (sum, c) => sum + this.asNumber(c.cancelled_amount),
       0,
     ),
   );
-
-  readonly initials = computed(() => {
-    const name = this.company()?.name ?? '';
-    return name
-      .split(/\s+/)
-      .filter((w) => /^[A-Za-zÁÉÍÓÚÑ]/.test(w))
-      .slice(0, 2)
-      .map((w) => w[0].toUpperCase())
-      .join('');
-  });
 
   constructor() {
     this.api.getMyCompany().subscribe((c) => this.company.set(c));
@@ -118,8 +113,37 @@ export class DashboardComponent {
   openActa(chain: MyChain): void {
     if (!chain.proposal_id) return;
     this.api.getActa(chain.proposal_id).subscribe((acta) => {
-      this.dialog.open(ActaDialogComponent, { data: acta, width: '640px' });
+      this.dialog.open(ActaDialogComponent, { data: acta, width: '720px', maxWidth: '94vw' });
     });
+  }
+
+  /** Largo de la barra de un saldo, en % del mayor entre lo que se cobra y lo que se paga. */
+  share(value: string, s: CompanySummary): number {
+    const top = Math.max(this.asNumber(s.total_receivable), this.asNumber(s.total_payable));
+    return top ? (100 * this.asNumber(value)) / top : 0;
+  }
+
+  /** Un solo estado por cadena: el de la propuesta si existe y, si no, el de la cadena. */
+  statusOf(c: MyChain): { css: string; text: string } {
+    switch (c.proposal_status) {
+      case 'EXECUTED':
+        return { css: 'EXECUTED', text: this.i18n.t('dash.status.executed') };
+      case 'REJECTED':
+        return { css: 'REJECTED', text: this.i18n.t('dash.status.rejected') };
+      case 'STALE':
+        return { css: 'STALE', text: this.i18n.t('dash.status.stale') };
+      case 'PENDING':
+        return {
+          css: 'PARTIAL',
+          text: this.i18n.t(
+            c.my_decision === 'ACCEPTED' ? 'dash.status.waiting' : 'dash.status.myTurn',
+          ),
+        };
+      default:
+        return c.status === 'ready'
+          ? { css: 'READY', text: this.i18n.t('dash.status.ready') }
+          : { css: 'PENDING', text: this.i18n.t('dash.status.comp') };
+    }
   }
 
   chainTitle(c: MyChain): string {

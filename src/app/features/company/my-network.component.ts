@@ -1,4 +1,3 @@
-import { DecimalPipe } from '@angular/common';
 import {
   Component,
   ElementRef,
@@ -9,11 +8,11 @@ import {
   viewChild,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import cytoscape, { Core, NodeSingular, StylesheetJson } from 'cytoscape';
 import { forkJoin } from 'rxjs';
 import { ApiService } from '../../core/api.service';
+import { MoneyPipe } from '../../core/format';
 import { I18nService, TranslatePipe } from '../../core/i18n';
 import { ThemeService } from '../../core/theme.service';
 import {
@@ -35,7 +34,7 @@ const LEGAL_SUFFIX =
 
 @Component({
   selector: 'app-my-network',
-  imports: [DecimalPipe, MatButtonModule, MatCardModule, MatIconModule, TranslatePipe],
+  imports: [MatButtonModule, MatIconModule, MoneyPipe, TranslatePipe],
   templateUrl: './my-network.component.html',
   styleUrl: './my-network.component.css',
 })
@@ -134,7 +133,7 @@ export class MyNetworkComponent implements OnDestroy {
     if (n.anonymous) {
       return (n.sector ?? 'Rubro').replace(/^Empresa de /, '');
     }
-    return `${this.initials(n.label)} · ${this.shortName(n.label)}`;
+    return this.shortName(n.label);
   }
 
   private renderGraph(
@@ -198,7 +197,14 @@ export class MyNetworkComponent implements OnDestroy {
     return value.toLocaleString('es-BO', { maximumFractionDigits: 0 });
   }
 
+  private isNarrow(): boolean {
+    return (this.graphCanvas()?.nativeElement.clientWidth ?? 1000) < 560;
+  }
+
   private layoutOptions(animate: boolean) {
+    // Los anillos se deforman según el lugar: achatados en pantalla ancha, altos en el celular.
+    const narrow = this.isNarrow();
+    const [sx, sy] = narrow ? [0.92, 1.25] : [1.2, 0.68];
     return {
       name: 'concentric',
       animate,
@@ -206,74 +212,74 @@ export class MyNetworkComponent implements OnDestroy {
       concentric: (node: NodeSingular) =>
         node.data('is_me') ? 2 : node.data('is_counterparty') ? 1 : 0,
       levelWidth: () => 1,
-      minNodeSpacing: 26,
-      padding: 60,
+      minNodeSpacing: 18,
+      padding: narrow ? 12 : 28,
+      transform: (_node: NodeSingular, p: cytoscape.Position) => ({ x: p.x * sx, y: p.y * sy }),
       startAngle: Math.PI / 2,
       clockwise: true,
     } as cytoscape.LayoutOptions;
   }
 
   private stylesheet(dark: boolean): StylesheetJson {
-    const copper = '#b5653f';
-    const copperLight = '#cf8a63';
-    const closed = dark ? copperLight : copper;
-    const open = dark ? '#8fa2c7' : '#3d465c';
-    const other = dark ? '#4d566d' : '#c3c9d8';
-    const pillBg = dark ? '#23293a' : '#ffffff';
-    const pillBorder = dark ? '#3d465c' : '#d5dae4';
-    const textColor = dark ? '#e6e9f2' : '#2a2f3d';
-    const edgeLabelBg = dark ? 'rgba(27,30,41,0.8)' : 'rgba(255,255,255,0.85)';
+    // Cytoscape dibuja en canvas y no lee variables CSS: son los valores de styles.css.
+    const closed = dark ? '#d48d67' : '#a4532f';
+    const open = dark ? '#f2f3f5' : '#17191d';
+    const other = dark ? '#59606a' : '#a9b1b9';
+    const pillBg = dark ? '#272a30' : '#ffffff';
+    const pillBorder = dark ? '#59606a' : '#a9b1b9';
+    const textColor = dark ? '#f2f3f5' : '#17191d';
+    const mutedColor = dark ? '#aab0b9' : '#535a62';
+    const panel = dark ? '#202328' : '#ffffff';
+    const narrow = this.isNarrow();
 
     return [
       {
         selector: 'node',
         style: {
           shape: 'round-rectangle',
-          width: 92,
-          height: 24,
+          width: narrow ? 98 : 138,
+          height: narrow ? 42 : 34,
           'background-color': pillBg,
           'border-width': 1,
           'border-color': pillBorder,
           label: 'data(pill)',
+          'font-family': 'Archivo Variable, sans-serif',
           'text-valign': 'center',
           'text-halign': 'center',
-          'font-size': 8.5,
+          'font-size': narrow ? 13 : 12,
           'font-weight': 500,
           color: textColor,
-          'text-wrap': 'ellipsis',
-          'text-max-width': '80px',
+          'text-wrap': narrow ? 'wrap' : 'ellipsis',
+          'text-max-width': narrow ? '90px' : '122px',
         },
       },
       {
         selector: 'node.me',
         style: {
           shape: 'ellipse',
-          width: 40,
-          height: 40,
+          width: 58,
+          height: 58,
           'background-color': closed,
-          'border-width': 3,
-          'border-color': dark ? '#1b1e29' : '#ffffff',
-          'font-size': 12,
+          'border-width': 0,
+          'font-size': 18,
           'font-weight': 'bold',
-          color: '#ffffff',
-          'text-outline-width': 0,
+          color: dark ? '#17191d' : '#ffffff',
         },
       },
       {
         selector: 'node.counterparty',
         style: {
           'border-width': 1.5,
-          'border-color': dark ? '#5f6b85' : '#9aa3b8',
+          'border-color': open,
         },
       },
       {
         selector: 'node.anonymous',
         style: {
-          'background-color': dark ? '#1f2330' : '#f2f3f6',
+          'background-color': panel,
           'border-style': 'dashed',
-          'font-style': 'italic',
-          color: dark ? '#9aa3b8' : '#6b7280',
-          'font-size': 7.5,
+          color: mutedColor,
+          'font-size': narrow ? 12 : 11,
         },
       },
       {
@@ -282,22 +288,20 @@ export class MyNetworkComponent implements OnDestroy {
           width: 'mapData(weight, 0, 200000, 1.2, 4)',
           'curve-style': 'bezier',
           'target-arrow-shape': 'triangle',
-          'mid-target-arrow-shape': 'triangle',
-          'arrow-scale': 0.7,
+          'arrow-scale': 0.9,
           opacity: 0.9,
           label: 'data(label)',
-          'font-size': 7.5,
+          'font-size': 11,
           'font-weight': 600,
           'text-rotation': 'autorotate',
-          'text-margin-y': -7,
-          'text-background-color': edgeLabelBg,
+          'text-margin-y': -10,
+          'text-background-color': panel,
           'text-background-opacity': 1,
           'text-background-padding': '2px',
           'text-background-shape': 'roundrectangle',
           color: textColor,
           'line-color': other,
           'target-arrow-color': other,
-          'mid-target-arrow-color': other,
         },
       },
       {
@@ -305,7 +309,6 @@ export class MyNetworkComponent implements OnDestroy {
         style: {
           'line-color': closed,
           'target-arrow-color': closed,
-          'mid-target-arrow-color': closed,
           'line-style': 'solid',
           width: 'mapData(weight, 0, 200000, 2.5, 5)',
         },
@@ -315,7 +318,6 @@ export class MyNetworkComponent implements OnDestroy {
         style: {
           'line-color': open,
           'target-arrow-color': open,
-          'mid-target-arrow-color': open,
           'line-style': 'solid',
           width: 'mapData(weight, 0, 200000, 2, 4.5)',
         },
