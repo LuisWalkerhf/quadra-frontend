@@ -3,6 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { ApiService } from '../../core/api.service';
+import { apiError } from '../../core/api-error';
 import { I18nService, TranslatePipe } from '../../core/i18n';
 import { ImportResult } from '../../core/models';
 
@@ -78,7 +79,7 @@ import { ImportResult } from '../../core/models';
       color: var(--q-text);
     }
     .format strong {
-      font-weight: 620;
+      font-weight: 560;
     }
     .format code {
       overflow-x: auto;
@@ -140,7 +141,7 @@ export class ImportDialogComponent {
       },
       error: (err) => {
         this.uploading.set(false);
-        this.error.set(err.error?.detail ?? this.i18n.t('imp.error'));
+        this.error.set(apiError(err, this.i18n.t('imp.error')));
       },
     });
   }

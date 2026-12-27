@@ -7,9 +7,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
-import { DemoService } from '../../core/demo.service';
 import { I18nService, TranslatePipe } from '../../core/i18n';
-import { environment } from '../../../environments/environment';
 import { AuthLayoutComponent } from './auth-layout.component';
 
 @Component({
@@ -32,9 +30,7 @@ export class LoginComponent {
   private readonly fb = inject(FormBuilder);
   protected readonly auth = inject(AuthService);
   protected readonly i18n = inject(I18nService);
-  protected readonly demo = inject(DemoService);
 
-  readonly demoMode = environment.demoMode;
   protected readonly points = ['auth.login.li1', 'auth.login.li2', 'auth.login.li3'];
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
@@ -44,12 +40,6 @@ export class LoginComponent {
     email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required],
   });
-
-  constructor() {
-    if (this.demo.isDemo()) {
-      this.form.patchValue({ email: 'sofia@quadra.com', password: 'demo1234' });
-    }
-  }
 
   submit(): void {
     if (this.form.invalid) {

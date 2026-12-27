@@ -1,8 +1,7 @@
-import { ChangeDetectionStrategy, Component, booleanAttribute, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 /**
  * Isotipo de Quadra (la Q de cuatro arcos) en vectores.
- * `mono` lo pinta entero con currentColor, para usarlo sobre el cobre.
  */
 @Component({
   selector: 'app-quadra-mark',
@@ -31,17 +30,11 @@ import { ChangeDetectionStrategy, Component, booleanAttribute, input } from '@an
       stroke: color-mix(in srgb, var(--q-text) 78%, var(--q-ground));
     }
     .c {
-      stroke: var(--q-copper-soft);
+      stroke: #d58d67;
     }
     .d {
-      stroke: #a85a39;
-    }
-    :host(.mono) path {
-      stroke: currentColor;
+      stroke: #a95a39;
     }
   `,
-  host: { '[class.mono]': 'mono()' },
 })
-export class QuadraMarkComponent {
-  readonly mono = input(false, { transform: booleanAttribute });
-}
+export class QuadraMarkComponent {}

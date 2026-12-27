@@ -5,19 +5,24 @@ import { MatIconModule } from '@angular/material/icon';
 import { Acta } from '../../core/models';
 import { DayPipe, MoneyPipe } from '../../core/format';
 import { I18nService, TranslatePipe } from '../../core/i18n';
+import { QuadraMarkComponent } from '../../shared/quadra-mark.component';
 
 @Component({
   selector: 'app-acta-dialog',
-  imports: [MatDialogModule, MatButtonModule, MatIconModule, DayPipe, MoneyPipe, TranslatePipe],
+  imports: [MatDialogModule, MatButtonModule, MatIconModule, QuadraMarkComponent, DayPipe, MoneyPipe, TranslatePipe],
   template: `
     <div class="acta-doc">
       <div class="acta-head">
-        <h2>{{ 'acta.title' | t }}</h2>
-        <span class="acta-num">{{ data.acta_number }}</span>
+        <div>
+          <h2>{{ 'acta.title' | t }}</h2>
+          <p class="acta-date">
+            <span class="acta-num">{{ data.acta_number }}</span>
+            {{ 'acta.issued' | t: { date: (data.executed_at | day: dateFormat()) } }}
+          </p>
+          <p class="acta-date">{{ 'acta.copy' | t }}</p>
+        </div>
+        <app-quadra-mark class="seal" />
       </div>
-      <p class="acta-date">
-        {{ 'acta.issued' | t: { date: (data.executed_at | day: dateFormat()) } }}
-      </p>
 
       <h3>{{ 'acta.parties' | t }}</h3>
       <ul class="parties">
@@ -77,22 +82,32 @@ import { I18nService, TranslatePipe } from '../../core/i18n';
     }
     .acta-head {
       display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
+      align-items: flex-start;
       justify-content: space-between;
-      gap: 4px 24px;
+      gap: 24px;
+    }
+    .seal {
+      flex: none;
+      width: 64px;
+      animation: stamp 420ms var(--q-ease-out) 260ms both;
+    }
+    @keyframes stamp {
+      from {
+        opacity: 0;
+        transform: scale(1.7) rotate(-24deg);
+      }
     }
     h2 {
       margin: 0;
-      font-size: 1.5rem;
-      font-weight: 640;
-      font-stretch: 106%;
-      letter-spacing: -0.02em;
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 560;
+      letter-spacing: -0.04em;
       line-height: 1.2;
     }
     .acta-num {
+      margin-right: 10px;
       color: var(--q-accent-text);
-      font-weight: 640;
+      font-weight: 560;
     }
     .acta-date {
       margin: 6px 0 0;
@@ -101,7 +116,7 @@ import { I18nService, TranslatePipe } from '../../core/i18n';
     h3 {
       margin: 28px 0 8px;
       font-size: 1rem;
-      font-weight: 620;
+      font-weight: 560;
     }
     .parties {
       display: grid;
@@ -113,7 +128,7 @@ import { I18nService, TranslatePipe } from '../../core/i18n';
     }
     .parties strong {
       display: block;
-      font-weight: 600;
+      font-weight: 560;
     }
     .muted {
       color: var(--q-muted);
@@ -131,7 +146,7 @@ import { I18nService, TranslatePipe } from '../../core/i18n';
     .tranches th {
       color: var(--q-muted);
       font-size: 0.875rem;
-      font-weight: 600;
+      font-weight: 560;
       text-align: left;
     }
     .tranches th,
@@ -141,13 +156,13 @@ import { I18nService, TranslatePipe } from '../../core/i18n';
     }
     .tranches .num {
       padding-right: 0;
-      padding-left: 12px;
+      padding-left: 16px;
       text-align: right;
       white-space: nowrap;
     }
     .cancelled {
       color: var(--q-positive);
-      font-weight: 640;
+      font-weight: 560;
     }
     .acta-total {
       display: flex;
@@ -156,13 +171,13 @@ import { I18nService, TranslatePipe } from '../../core/i18n';
       align-items: baseline;
       gap: 4px 24px;
       margin-top: 20px;
-      font-weight: 600;
+      font-weight: 560;
     }
     .acta-total strong {
-      font-size: 1.75rem;
-      font-weight: 660;
-      font-stretch: 108%;
-      letter-spacing: -0.03em;
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-weight: 560;
+      letter-spacing: -0.05em;
+      line-height: 1;
     }
     .acta-clause {
       max-width: 72ch;
@@ -188,7 +203,7 @@ import { I18nService, TranslatePipe } from '../../core/i18n';
       .tranches td {
         padding: 0;
         border: 0;
-        font-weight: 600;
+        font-weight: 560;
       }
       .tranches td:nth-child(2)::before {
         content: '→ ';

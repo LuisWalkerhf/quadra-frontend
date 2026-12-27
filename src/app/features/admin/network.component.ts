@@ -204,6 +204,8 @@ export class NetworkComponent implements AfterViewInit, OnDestroy {
       maxZoom: 3,
     });
 
+    this.cy.on('mouseover', 'node', (evt) => evt.target.addClass('named'));
+    this.cy.on('mouseout', 'node', (evt) => evt.target.removeClass('named'));
     this.cy.on('tap', 'node', (evt) => {
       const node = evt.target as NodeSingular;
       let receivable = 0;
@@ -241,24 +243,23 @@ export class NetworkComponent implements AfterViewInit, OnDestroy {
 
   private stylesheet(dark: boolean): StylesheetJson {
     // Cytoscape dibuja en canvas y no lee variables CSS: son los valores de styles.css.
-    const textColor = dark ? '#f2f3f5' : '#17191d';
-    const labelBg = dark ? 'rgba(32,35,40,0.8)' : 'rgba(255,255,255,0.8)';
-    const edgeColor = dark ? '#4a5059' : '#c3cad0';
-    const copper = dark ? '#d48d67' : '#a4532f';
+    const textColor = dark ? '#f6f5f4' : '#17181c';
+    const labelBg = dark ? 'rgba(34,35,41,0.8)' : 'rgba(255,255,255,0.8)';
+    const edgeColor = dark ? '#4a4d56' : '#d0ccc9';
+    const orange = dark ? '#d58d67' : '#a95a39';
+    const orangeSoft = dark ? '#b26a48' : '#d58d67';
+    // Las empresas con más vínculos se ven más grandes.
+    const size = (n: NodeSingular) => 13 + 2 * Math.min(n.degree(false), 8);
     return [
-      {
-        selector: '.faded',
-        style: { opacity: 0.12, 'text-opacity': 0 },
-      },
       {
         selector: 'node',
         style: {
-          'background-color': dark ? '#7b838e' : '#8a929b',
+          'background-color': '#8b8784',
           label: 'data(label)',
-          'font-family': 'Archivo Variable, sans-serif',
-          // Con la red entera a la vista los nombres se pisan: aparecen al acercar o al resaltar.
+          'font-family': 'Mona Sans Variable, sans-serif',
+          // Con la red entera a la vista los nombres se pisan: aparecen al acercar, al resaltar o al señalar.
           'font-size': 11,
-          'min-zoomed-font-size': 9,
+          'min-zoomed-font-size': 20,
           color: textColor,
           'text-valign': 'bottom',
           'text-margin-y': 4,
@@ -268,18 +269,28 @@ export class NetworkComponent implements AfterViewInit, OnDestroy {
           'text-background-opacity': 1,
           'text-background-padding': '2px',
           'text-background-shape': 'roundrectangle',
-          width: 16,
-          height: 16,
+          width: size,
+          height: size,
         },
       },
       {
         selector: 'node.in-cycle',
-        style: { 'background-color': copper, width: 19, height: 19 },
+        style: { 'background-color': orangeSoft },
+      },
+      {
+        selector: 'node.named',
+        style: {
+          'font-size': 15,
+          'min-zoomed-font-size': 0,
+          'text-opacity': 1,
+          'text-max-width': '240px',
+          'z-index': 30,
+        },
       },
       {
         selector: 'node.hl',
         style: {
-          'background-color': copper,
+          'background-color': orange,
           width: 26,
           height: 26,
           opacity: 1,
@@ -302,10 +313,14 @@ export class NetworkComponent implements AfterViewInit, OnDestroy {
         },
       },
       {
+        selector: '.faded',
+        style: { opacity: 0.12, 'text-opacity': 0 },
+      },
+      {
         selector: 'edge.hl',
         style: {
-          'line-color': copper,
-          'target-arrow-color': copper,
+          'line-color': orange,
+          'target-arrow-color': orange,
           'arrow-scale': 1.2,
           opacity: 1,
           'z-index': 10,

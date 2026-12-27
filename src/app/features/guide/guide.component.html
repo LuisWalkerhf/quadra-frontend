@@ -8,7 +8,9 @@
     <p>{{ copy().index }}</p>
     <ul>
       @for (s of index(); track s.id) {
-        <li><a routerLink="." [fragment]="s.id">{{ s.title }}</a></li>
+        <li>
+          <a routerLink="." [fragment]="s.id" [attr.aria-current]="reading() === s.id ? 'location' : null">{{ s.title }}</a>
+        </li>
       }
     </ul>
   </nav>
@@ -17,7 +19,19 @@
     <section id="problema">
       <h2>{{ copy().problem.title }}</h2>
       <p>{{ copy().problem.text }}</p>
-      <p class="example">{{ copy().problem.example }}</p>
+      <p>{{ copy().problem.example }}</p>
+      <ul class="debts" appSeen>
+        @for (d of debts(); track d.text) {
+          <li [style.--i]="$index">
+            <span>{{ d.text }}</span>
+            <span class="left">{{ d.left }}</span>
+            <div class="bar" aria-hidden="true">
+              <span class="whole" [style.width.%]="d.whole"></span>
+              <span class="cut" [style.width.%]="d.cut">{{ perDebt() }}</span>
+            </div>
+          </li>
+        }
+      </ul>
     </section>
 
     <section id="como-funciona">
@@ -69,8 +83,5 @@
       }
     </section>
 
-    @if (demoMode) {
-      <p class="demo-note">{{ copy().demo }}</p>
-    }
   </article>
 </div>

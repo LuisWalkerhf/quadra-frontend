@@ -2,167 +2,20 @@
   display: block;
 }
 
-.map-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
-  gap: 24px;
+.empty a {
+  margin-top: 16px;
 }
 
-/* Leyenda, mapa y ficha propia van en columna: nada tapa el gráfico */
-.map-card {
-  display: grid;
-  grid-template-rows: auto minmax(420px, 1fr) auto;
-  min-height: 640px;
-  overflow: hidden;
-}
-
-.graph-canvas {
-  position: relative;
-  min-width: 0;
-}
-
-.map-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  padding: 16px 20px;
-  color: var(--q-muted);
-  font-size: 0.9375rem;
-}
-
-.map-legend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.leg-line {
-  width: 24px;
-  height: 5px;
-  border-radius: 5px;
-}
-
-.leg-line.closed {
-  background: var(--q-copper);
-}
-
-.leg-line.open {
-  background: var(--q-text);
-}
-
-.leg-line.other {
-  height: 0;
-  border-top: 2px dashed var(--q-line-strong);
-  border-radius: 0;
-}
-
-.leg-dot.anon {
-  width: 20px;
-  height: 12px;
-  border: 1.5px dashed var(--q-line-strong);
-  border-radius: 4px;
-}
-
-.me-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 14px;
-  padding: 16px 20px;
-  border-top: 1px solid var(--q-line);
-}
-
-.me-avatar {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--q-copper);
-  color: var(--q-on-copper);
-  font-weight: 640;
-}
-
-.me-info strong,
-.me-pos strong {
-  display: block;
-  font-weight: 620;
-}
-
-.me-info em {
-  color: var(--q-accent-text);
-  font-style: normal;
-}
-
-.me-info span,
-.me-pos span {
-  color: var(--q-muted);
-  font-size: 0.9375rem;
-}
-
-.me-pos {
-  margin-left: auto;
-  text-align: right;
-}
-
-.me-pos strong {
-  font-size: 1.25rem;
-  letter-spacing: -0.02em;
-}
-
-.me-pos .bad {
-  color: var(--q-danger);
-}
-
-.side {
-  display: grid;
-  align-content: start;
-  gap: 20px;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.info,
-.meta {
+.empty p {
   margin: 0;
-  color: var(--q-muted);
-  line-height: 1.5;
 }
 
-.detail {
-  padding: 16px 20px 20px;
+app-account-map {
+  margin-top: 40px;
 }
 
-.detail-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-
-.detail p {
-  margin: 8px 0 0;
-}
-
-@media (max-width: 960px) {
-  .map-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 640px) {
-  .map-card {
-    grid-template-rows: auto minmax(430px, 1fr) auto;
-    min-height: 590px;
-  }
-
-  .me-pos {
-    margin-left: 58px;
-    text-align: left;
-  }
+app-account-map + app-account-map {
+  margin-top: 56px;
+  padding-top: 56px;
+  border-top: 1px solid var(--q-line);
 }

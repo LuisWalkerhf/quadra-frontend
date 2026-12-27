@@ -7,7 +7,9 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { Router, RouterLink } from '@angular/router';
+import { catchError, map, of, switchMap } from 'rxjs';
 import { ApiService } from '../../core/api.service';
+import { apiError } from '../../core/api-error';
 import { AuthService } from '../../core/auth/auth.service';
 import { I18nService, TranslatePipe } from '../../core/i18n';
 import { Sector } from '../../core/models';
@@ -77,11 +79,18 @@ export class RegisterComponent {
     }
     this.loading.set(true);
     this.error.set(null);
-    this.auth.register(this.form.getRawValue()).subscribe({
-      next: () => this.router.navigate(['/login']),
+    const { email, password } = this.form.getRawValue();
+    const enter = this.auth.login(email, password).pipe(
+      switchMap(() => this.auth.loadCurrentUser()),
+      map(() => '/dashboard'),
+      // La cuenta ya existe: si la entrada automática falla, se ingresa a mano.
+      catchError(() => of('/login')),
+    );
+    this.auth.register(this.form.getRawValue()).pipe(switchMap(() => enter)).subscribe({
+      next: (path) => this.router.navigate([path]),
       error: (err) => {
         this.loading.set(false);
-        this.error.set(err.error?.detail ?? this.i18n.t('reg.error'));
+        this.error.set(apiError(err, this.i18n.t('reg.error')));
       },
     });
   }

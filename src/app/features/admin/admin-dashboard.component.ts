@@ -8,6 +8,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { ApiService } from '../../core/api.service';
 import { DayPipe, MoneyPipe, decimal, money, percent } from '../../core/format';
 import { I18nService, TranslatePipe } from '../../core/i18n';
+import { CountComponent } from '../../shared/count.component';
 import {
   AdminProposal,
   Chain,
@@ -35,6 +36,7 @@ interface TopRow {
     MatSelectModule,
     MatTabsModule,
     MatTableModule,
+    CountComponent,
     DayPipe,
     MoneyPipe,
     TranslatePipe,

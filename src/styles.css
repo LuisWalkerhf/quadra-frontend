@@ -1,6 +1,6 @@
 /* Quadra: estilos globales. Las decisiones de diseño están en DESIGN.md. */
 
-@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/mona-sans/wdth.css';
 
 /* Se declara a mano (en vez de importar el CSS del paquete) para usar
    font-display: block: con swap, mat-icon muestra el nombre del ícono en texto. */
@@ -27,27 +27,29 @@
 
 /* ---- Tokens ---- */
 :root {
-  /* Marca: iguales en ambos temas */
-  --q-ink: #17191d;
-  --q-slate: #3b3f46;
-  --q-copper: #a4532f;
-  --q-copper-deep: #87401f;
-  --q-copper-soft: #d48d67;
-  --q-copper-pale: #f0b697;
-  --q-on-copper: #ffffff;
-  --q-on-copper-muted: #ffe9de;
+  /* Marca: tomados del logo e iguales en ambos temas */
+  --q-ink: #17181c;
+  --q-orange: #a95a39;
+  --q-orange-deep: #934b2d;
+  --q-orange-soft: #d58d67;
+  --q-on-orange: #ffffff;
 
   /* Superficies y texto */
   --q-ground: #ffffff;
-  --q-mist: #edf0f2;
+  --q-mist: #f6f5f4;
   --q-panel: #ffffff;
-  --q-panel-2: #f5f7f8;
-  --q-line: #d3d9de;
-  --q-line-strong: #8a929b;
-  --q-text: #17191d;
-  --q-muted: #535a62;
-  --q-accent-text: #96481f;
-  --q-tint: #f8ebe4;
+  --q-panel-2: #f8f7f6;
+  --q-line: #e6e3e1;
+  --q-line-strong: #8b8784;
+  --q-text: #17181c;
+  --q-muted: #58575c;
+  --q-accent-text: #9b5031;
+  --q-tint: #f8ede7;
+  /* Lo que queda por pagar en barras y dibujos */
+  --q-rest: #dcd8d5;
+  /* Tonos del anillo gigante sobre fondo oscuro */
+  --q-field-1: #22242a;
+  --q-field-2: #2c2f37;
 
   /* Estados */
   --q-positive: #1c6a45;
@@ -60,30 +62,37 @@
   --q-info-bg: #e3eaf2;
 
   /* Forma: los arcos del logo terminan redondos, los botones también */
-  --q-radius-s: 8px;
-  --q-radius: 14px;
+  --q-radius: 20px;
   --q-radius-pill: 999px;
   --q-gutter: clamp(20px, 4.5vw, 64px);
   --q-measure: 1280px;
   --q-header: 72px;
 
   --q-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --q-font: 'Archivo Variable', system-ui, sans-serif;
+  --q-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --q-font: 'Mona Sans Variable', system-ui, sans-serif;
 
   color-scheme: light;
 }
 
-html.dark-theme {
-  --q-ground: #131417;
-  --q-mist: #1a1c20;
-  --q-panel: #202328;
-  --q-panel-2: #272a30;
-  --q-line: #363a42;
-  --q-line-strong: #7b838e;
-  --q-text: #f2f3f5;
-  --q-muted: #aab0b9;
-  --q-accent-text: #e6a382;
-  --q-tint: #35241c;
+/* Oscuro: el tema elegido por la persona o un bloque negro dentro de una página clara (.night) */
+html.dark-theme,
+.night {
+  --q-orange: #d58d67;
+  --q-orange-deep: #e3a07c;
+  --q-orange-soft: #b26a48;
+  --q-on-orange: #17181c;
+
+  --q-ground: #17181c;
+  --q-mist: #1c1d22;
+  --q-panel: #222329;
+  --q-panel-2: #2a2c33;
+  --q-line: #373941;
+  --q-text: #f6f5f4;
+  --q-muted: #b7b6b9;
+  --q-accent-text: #e0a07c;
+  --q-tint: #3b2a22;
+  --q-rest: #4a4d56;
 
   --q-positive: #7fd0a5;
   --q-positive-bg: #1a3528;
@@ -97,10 +106,17 @@ html.dark-theme {
   color-scheme: dark;
 }
 
+.night {
+  background: var(--q-ink);
+  color: var(--q-text);
+}
+
 /* ---- Angular Material sobre los tokens ---- */
-:root {
-  --mat-sys-primary: var(--q-copper);
-  --mat-sys-on-primary: var(--q-on-copper);
+:root,
+html.dark-theme,
+.night {
+  --mat-sys-primary: var(--q-text);
+  --mat-sys-on-primary: var(--q-ground);
   --mat-sys-primary-container: var(--q-tint);
   --mat-sys-on-primary-container: var(--q-accent-text);
   --mat-sys-secondary-container: var(--q-tint);
@@ -120,11 +136,6 @@ html.dark-theme {
   --mat-sys-error: var(--q-danger);
 }
 
-html.dark-theme {
-  --mat-sys-primary: #e09a75;
-  --mat-sys-on-primary: var(--q-ink);
-}
-
 /* ---- Base ---- */
 * {
   box-sizing: border-box;
@@ -140,7 +151,6 @@ body {
   color: var(--q-text);
   font-family: var(--q-font);
   font-size: 1rem;
-  font-variant-numeric: tabular-nums;
   line-height: 1.45;
 }
 
@@ -156,13 +166,13 @@ p {
 
 a {
   color: var(--q-accent-text);
-  text-underline-offset: 0.18em;
-  text-decoration-thickness: from-font;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 0.08em;
 }
 
 ::selection {
-  background: var(--q-copper);
-  color: var(--q-on-copper);
+  background: #e9b99f;
+  color: #17181c;
 }
 
 :focus-visible {
@@ -197,13 +207,14 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 52px;
-  padding: 0 26px;
+  min-height: 54px;
+  padding: 0 28px;
   border: 0;
   border-radius: var(--q-radius-pill);
-  background: var(--q-copper);
-  color: var(--q-on-copper);
-  font: 600 1rem/1.2 var(--q-font);
+  background: var(--q-orange);
+  color: var(--q-on-orange);
+  font: 600 1.0625rem/1.2 var(--q-font);
+  letter-spacing: -0.015em;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
@@ -216,24 +227,63 @@ a {
   transform: scale(0.97);
 }
 
-.q-btn--ink {
-  background: var(--q-ink);
-  color: #fff;
-}
-
 .q-btn--ghost {
   background: transparent;
   color: inherit;
-  box-shadow: inset 0 0 0 1.5px currentColor;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 70%, transparent);
+}
+
+.q-btn--small {
+  min-height: 48px;
+  padding: 0 22px;
+}
+
+.q-btn[disabled] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* Elegir entre dos vistas de lo mismo */
+.segmented {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--q-radius-pill);
+  background: color-mix(in srgb, var(--q-rest) 55%, transparent);
+}
+
+.segmented button {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--q-radius-pill);
+  background: transparent;
+  color: var(--q-text);
+  font: 560 1rem/1.2 var(--q-font);
+  cursor: pointer;
+  transition:
+    background-color 200ms ease,
+    transform 160ms var(--q-ease-out);
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--q-panel);
+  box-shadow: 0 1px 3px rgb(23 24 28 / 0.16);
+}
+
+html.dark-theme .segmented button[aria-pressed='true'],
+.night .segmented button[aria-pressed='true'] {
+  background: var(--q-rest);
+}
+
+.segmented button:active {
+  transform: scale(0.97);
 }
 
 @media (hover: hover) {
   .q-btn:hover {
-    background: var(--q-copper-deep);
-  }
-
-  .q-btn--ink:hover {
-    background: #2c3037;
+    background: var(--q-orange-deep);
   }
 
   .q-btn--ghost:hover {
@@ -243,11 +293,16 @@ a {
 
 /* ---- Componentes Material: forma y peso compartidos ---- */
 body {
-  --mat-dialog-subhead-weight: 640;
+  --mat-dialog-container-color: var(--q-panel);
+  --mat-dialog-subhead-weight: 560;
   --mat-table-background-color: transparent;
   --mat-expansion-container-background-color: var(--q-panel);
   --mat-dialog-subhead-size: 1.375rem;
   --mat-tab-divider-color: var(--q-line);
+  --mat-tab-active-indicator-color: var(--q-orange);
+  --mat-tab-active-hover-indicator-color: var(--q-orange);
+  --mat-tab-active-focus-indicator-color: var(--q-orange);
+  --mat-form-field-outlined-focus-label-text-color: var(--q-accent-text);
 }
 
 .mat-mdc-card {
@@ -267,9 +322,11 @@ body {
 }
 
 .mat-mdc-button-base {
-  --mat-button-filled-label-text-weight: 600;
-  --mat-button-outlined-label-text-weight: 600;
-  --mat-button-text-label-text-weight: 600;
+  --mat-button-filled-label-text-weight: 560;
+  --mat-button-outlined-label-text-weight: 560;
+  --mat-button-text-label-text-weight: 560;
+  --mat-button-text-label-text-color: var(--q-accent-text);
+  --mat-button-outlined-label-text-color: var(--q-text);
 }
 
 .mat-expansion-panel {
@@ -287,11 +344,10 @@ body {
 
 .page-title {
   margin: 0 0 6px;
-  font-size: 2rem;
-  font-weight: 640;
-  font-stretch: 108%;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.875rem, 3vw, 2.75rem);
+  font-weight: 520;
+  line-height: 1.05;
+  letter-spacing: -0.042em;
 }
 
 .page-subtitle {
@@ -304,10 +360,10 @@ body {
 
 .section-title {
   margin: 0;
-  font-size: 1.375rem;
-  font-weight: 640;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
+  font-size: 1.5rem;
+  font-weight: 560;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
 }
 
 .section-text {
@@ -323,13 +379,15 @@ body {
   background: var(--q-panel);
 }
 
-/* La cifra que manda en cada panel de control. Una sola por pantalla. */
+/* La cifra que manda en cada panel de control. Una sola por pantalla. Va junto con .night */
 .lead-panel {
-  --q-focus: #fff;
-  padding: clamp(24px, 3vw, 36px);
-  border-radius: var(--q-radius);
-  background: var(--q-copper);
-  color: var(--q-on-copper);
+  position: relative;
+  padding: clamp(24px, 3vw, 40px);
+  border-radius: 28px;
+}
+
+html.dark-theme .lead-panel {
+  background: var(--q-panel);
 }
 
 .lead-panel p {
@@ -337,22 +395,33 @@ body {
 }
 
 .lead-label {
+  color: var(--q-muted);
   font-size: 1.0625rem;
-  font-weight: 600;
 }
 
 .lead-amount {
   margin: 10px 0 8px !important;
-  font-size: clamp(2.25rem, 4.6vw, 3.75rem);
-  font-weight: 660;
-  font-stretch: 110%;
-  letter-spacing: -0.035em;
+  font-size: clamp(2.5rem, 5.4vw, 4.75rem);
+  font-weight: 560;
+  letter-spacing: -0.055em;
   line-height: 1;
 }
 
 .lead-note {
-  color: var(--q-on-copper-muted);
+  color: var(--q-muted);
   line-height: 1.45;
+}
+
+/* Barra que crece desde la izquierda la primera vez que aparece */
+.grow {
+  transform-origin: left;
+  animation: q-grow 900ms var(--q-ease-out) 120ms both;
+}
+
+@keyframes q-grow {
+  from {
+    transform: scaleX(0);
+  }
 }
 
 /* Pares dato/valor */
@@ -370,9 +439,9 @@ body {
 
 .figures dd {
   margin: 2px 0 0;
-  font-size: 1.375rem;
-  font-weight: 640;
-  letter-spacing: -0.02em;
+  font-size: 1.5rem;
+  font-weight: 560;
+  letter-spacing: -0.035em;
   line-height: 1.2;
 }
 
@@ -434,7 +503,7 @@ body {
 .full-width-table .mat-mdc-header-cell {
   color: var(--q-muted);
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 560;
 }
 
 @media (hover: hover) {
@@ -448,7 +517,7 @@ body {
   padding: 3px 10px;
   border-radius: var(--q-radius-pill);
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 560;
   white-space: nowrap;
 }
 
@@ -495,8 +564,9 @@ body {
     padding-bottom: 48px;
   }
 
-  .page-title {
-    font-size: 1.625rem;
+  .lead-panel,
+  .panel {
+    border-radius: 22px;
   }
 }
 
@@ -507,6 +577,40 @@ body {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Paso de una pantalla a otra ---- */
+::view-transition-old(root) {
+  animation: 120ms ease both q-leave;
+}
+
+::view-transition-new(root) {
+  animation: 320ms var(--q-ease-out) both q-arrive;
+}
+
+::view-transition-group(header) {
+  z-index: 1;
+}
+
+@keyframes q-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes q-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
 

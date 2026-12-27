@@ -27,7 +27,7 @@
 }
 
 .controls .active {
-  border-color: var(--q-copper);
+  border-color: var(--q-orange);
   background: var(--q-tint);
   color: var(--q-accent-text);
 }
@@ -83,7 +83,7 @@
 }
 
 .dot-cycle {
-  background: var(--q-copper);
+  background: var(--q-orange-soft);
 }
 
 .dot-plain {
@@ -160,7 +160,7 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
-  --q-focus: var(--q-copper);
+  --q-focus: var(--q-orange);
   outline-offset: -3px;
 }
 
@@ -191,7 +191,7 @@
 
 .cycle-meta strong {
   color: var(--q-accent-text);
-  font-weight: 640;
+  font-weight: 560;
 }
 
 .clear-btn {

@@ -21,7 +21,7 @@
 }
 
 .lead-panel mat-spinner {
-  --mat-progress-spinner-active-indicator-color: #fff;
+  --mat-progress-spinner-active-indicator-color: currentColor;
 }
 
 /* Parte del volumen abierto que se puede cancelar */
@@ -30,7 +30,7 @@
   height: 14px;
   margin: 14px 0 12px;
   border-radius: var(--q-radius-pill);
-  background: var(--q-copper-deep);
+  background: var(--q-rest);
   overflow: hidden;
 }
 
@@ -39,7 +39,7 @@
   min-width: 14px;
   height: 100%;
   border-radius: inherit;
-  background: #fff;
+  background: var(--q-orange);
 }
 
 .numbers {
@@ -66,8 +66,8 @@
 .numbers dd {
   margin: 2px 0 0;
   font-size: 1.5rem;
-  font-weight: 640;
-  letter-spacing: -0.02em;
+  font-weight: 560;
+  letter-spacing: -0.035em;
   line-height: 1.2;
 }
 
@@ -83,6 +83,14 @@
 .simulation {
   margin-top: 16px;
   padding: clamp(20px, 2.4vw, 32px);
+  animation: arrive 480ms var(--q-ease-out);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
 }
 
 .simulation .figures {
@@ -126,7 +134,7 @@
 }
 
 .top strong {
-  font-weight: 620;
+  font-weight: 560;
   white-space: nowrap;
 }
 
@@ -135,7 +143,7 @@
   min-width: 6px;
   height: 6px;
   border-radius: var(--q-radius-pill);
-  background: var(--q-copper);
+  background: var(--q-orange-soft);
 }
 
 /* ---- Tablas ---- */
@@ -148,12 +156,12 @@
   margin-top: 2px;
   color: var(--q-accent-text);
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 560;
 }
 
 .compensation {
   color: var(--q-accent-text);
-  font-weight: 640;
+  font-weight: 560;
 }
 
 .mat-column-volume,
@@ -188,5 +196,17 @@
 
   .numbers dd:not(.sub) {
     font-size: 1.25rem;
+  }
+}
+
+/* Apiladas, la primera celda dice de qué se trata y ocupa todo el ancho */
+@media (max-width: 640px) {
+  .stack-table .mat-mdc-cell:first-child {
+    grid-column: 1 / -1;
+    font-weight: 560;
+  }
+
+  .company-filter {
+    width: 100%;
   }
 }

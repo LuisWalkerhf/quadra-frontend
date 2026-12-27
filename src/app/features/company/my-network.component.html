@@ -1,74 +1,25 @@
 <div class="page">
   <h1 class="page-title">{{ 'net.title' | t }}</h1>
-  <p class="page-subtitle">
-    {{ 'net.subtitle' | t }}
-  </p>
+  <p class="page-subtitle">{{ 'net.subtitle' | t }}</p>
 
   @if (loadError()) {
     <p class="panel empty">{{ 'net.error' | t }}</p>
-  } @else if (loading()) {
-    <p class="panel empty">{{ 'net.loading' | t }}</p>
+  } @else if (accounts(); as acc) {
+    @if (acc.receivable.length + acc.payable.length === 0) {
+      <div class="panel empty">
+        <p>{{ 'net.empty' | t }}</p>
+        <a mat-flat-button routerLink="/obligations">{{ 'dash.start.action' | t }}</a>
+      </div>
+    }
+    @for (m of maps(); track m.currency) {
+      <app-account-map
+        [name]="name()"
+        [currency]="m.currency"
+        [receivable]="m.receivable"
+        [payable]="m.payable"
+      />
+    }
   } @else {
-    <div class="map-layout">
-      <div class="panel map-card">
-        <div class="map-legend">
-          <span><i class="leg-line closed"></i> {{ 'net.leg.closed' | t }}</span>
-          <span><i class="leg-line open"></i> {{ 'net.leg.open' | t }}</span>
-          <span><i class="leg-line other"></i> {{ 'net.leg.other' | t }}</span>
-          <span><i class="leg-dot anon"></i> {{ 'net.leg.anon' | t }}</span>
-        </div>
-        <div #graphCanvas class="graph-canvas"></div>
-        <div class="me-bar">
-          <div class="me-avatar">{{ myInitials() }}</div>
-          <div class="me-info">
-            <strong>{{ myName() }} <em>({{ 'net.you' | t }})</em></strong>
-            <span>{{ (chains().length === 1 ? 'net.chain.one' : 'net.chain.many') | t: { n: chains().length } }}</span>
-          </div>
-          @if (summary(); as s) {
-            <div class="me-pos">
-              <strong [class.bad]="netPosition() < 0">
-                {{ s.net_balance | money }}
-              </strong>
-              <span>{{ 'net.position' | t }}</span>
-            </div>
-          }
-        </div>
-      </div>
-
-      <div class="side">
-        <div class="actions">
-          <button mat-stroked-button (click)="fit()">
-            <mat-icon>fit_screen</mat-icon> {{ 'net.fit' | t }}
-          </button>
-          <button mat-stroked-button (click)="relayout()">
-            <mat-icon>restart_alt</mat-icon> {{ 'net.relayout' | t }}
-          </button>
-        </div>
-
-        @if (anonymousCount() > 0) {
-          <p class="info">{{ 'net.info' | t: { n: anonymousCount() } }}</p>
-        }
-
-        @if (selected(); as sel) {
-          <div class="panel detail" aria-live="polite">
-              <div class="detail-head">
-                <h2 class="section-title">{{ sel.label }}</h2>
-                <button mat-icon-button (click)="closeDetail()" [attr.aria-label]="'f.close' | t">
-                  <mat-icon>close</mat-icon>
-                </button>
-              </div>
-              @if (sel.isMe) {
-                <p><span class="status-chip status-READY">{{ 'net.d.you' | t }}</span></p>
-              }
-              @if (sel.sector) {
-                <p class="meta">{{ 'net.d.sector' | t: { s: sel.sector } }}</p>
-              }
-              @if (sel.anonymous) {
-                <p class="meta">{{ 'net.d.protected' | t }}</p>
-              }
-          </div>
-        }
-      </div>
-    </div>
+    <p class="panel empty">{{ 'net.loading' | t }}</p>
   }
 </div>

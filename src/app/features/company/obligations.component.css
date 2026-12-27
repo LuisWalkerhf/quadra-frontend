@@ -21,7 +21,7 @@
 
 mat-panel-title {
   gap: 8px;
-  font-weight: 600;
+  font-weight: 560;
 }
 
 .ob-form {
@@ -50,12 +50,12 @@ table {
 
 .due-rel.late {
   color: var(--q-danger);
-  font-weight: 600;
+  font-weight: 560;
 }
 
 .chain-chip.in {
   color: var(--q-accent-text);
-  font-weight: 600;
+  font-weight: 560;
 }
 
 /* Los montos se comparan por columna: van a la derecha */

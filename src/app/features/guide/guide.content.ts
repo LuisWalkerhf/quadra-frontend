@@ -9,13 +9,12 @@ export interface GuideContent {
   title: string;
   intro: string;
   index: string;
-  problem: { title: string; text: string; example: string };
+  problem: { title: string; text: string; example: string; left: string };
   steps: { title: string; items: Item[] };
   concepts: { title: string; items: Item[] };
   tour: { title: string; items: Item[] };
   privacy: { title: string; items: string[] };
   faq: { title: string; items: Item[] };
-  demo: string;
 }
 
 /** Texto de la guía. Los montos del ejemplo son los mismos que usa la portada. */
@@ -30,6 +29,7 @@ export const GUIDE: Record<Lang, GuideContent> = {
       text: 'Tu empresa le debe a un proveedor, ese proveedor le debe a otro y ese otro te debe a vos. Nadie tiene efectivo para pagar, pero buena parte de esas deudas se anula entre sí. No se nota porque cada empresa mira solo sus propias cuentas. Quadra mira la red completa.',
       example:
         'La constructora le debe Bs\u00a0120.000 a la ferretería. La ferretería le debe Bs\u00a095.000 a la distribuidora, la distribuidora Bs\u00a080.000 a la transportista y la transportista Bs\u00a0110.000 a la constructora. Quadra detecta el círculo y propone descontar Bs\u00a080.000 de cada deuda, que es el monto menor. Se cancelan Bs\u00a0320.000 sin que nadie transfiera dinero.',
+      left: 'Quedan {amount}',
     },
     steps: {
       title: 'Cómo funciona',
@@ -52,7 +52,7 @@ export const GUIDE: Record<Lang, GuideContent> = {
         },
         {
           title: 'Se ejecuta y se emite el acta',
-          text: 'Los saldos bajan en el momento: lo compensado se extingue y el resto sigue vigente. Quadra emite el acta de compensación con las partes, los tramos y los montos, lista para imprimir.',
+          text: 'Los saldos bajan en el momento: lo compensado se extingue y el resto sigue vigente. Quadra emite el acta y cada empresa recibe su copia con sus cuentas, lista para imprimir.',
         },
       ],
     },
@@ -69,11 +69,7 @@ export const GUIDE: Record<Lang, GuideContent> = {
         },
         {
           title: 'Eslabón',
-          text: 'Cada deuda dentro de una cadena. Si falta un eslabón (el signo de pregunta del mapa), la cadena no cierra. Por eso conviene que haya más empresas en la red.',
-        },
-        {
-          title: 'Oportunidad',
-          text: 'Si sos la punta de una cadena abierta, Quadra te muestra qué deuda cerraría el círculo. Si esa deuda existe, la registrás y el círculo se arma.',
+          text: 'Cada deuda dentro de una cadena. Si falta un eslabón, la cadena no cierra. Por eso conviene que haya más empresas en la red.',
         },
         {
           title: 'Monto compensable',
@@ -81,11 +77,7 @@ export const GUIDE: Record<Lang, GuideContent> = {
         },
         {
           title: 'Acta de compensación',
-          text: 'El documento que formaliza el acuerdo cuando aceptaron todas: número, fecha, partes con NIT, tramos compensados y saldos residuales.',
-        },
-        {
-          title: 'Identidad protegida',
-          text: 'Las empresas que no son tu contraparte directa aparecen por su rubro, como «Empresa de Transporte», y sus montos como «Monto privado».',
+          text: 'El documento que formaliza el acuerdo cuando aceptaron todas: número, fecha, tus cuentas compensadas y los saldos que quedan.',
         },
       ],
     },
@@ -94,25 +86,24 @@ export const GUIDE: Record<Lang, GuideContent> = {
       items: [
         {
           title: 'Mi empresa',
-          text: 'Lo que podés cancelar, lo que te deben, lo que debés y tu posición neta. Debajo están tus cadenas con los votos de cada propuesta y las oportunidades que cerrarían un círculo. Una cadena compensada queda visible con su acta.',
+          text: 'Lo que te deben, lo que debés y tu saldo. Debajo, lo que podés cancelar hoy, para aceptar o rechazar, y tus cuentas empresa por empresa. Las propuestas anteriores quedan con su acta.',
         },
         {
-          title: 'Obligaciones',
+          title: 'Cuentas',
           text: 'Tus cuentas por cobrar y por pagar, con número de factura, cuotas y vencimientos. Acá también las marcás como pagadas, las anulás o les adjuntás contratos y facturas.',
         },
         {
-          title: 'Mi red',
-          text: 'El mapa de tu entorno: tu empresa en el centro, tus contrapartes con nombre y el resto con la identidad protegida. Las cadenas cerradas, las abiertas y las demás facturas se distinguen por el color y el trazo.',
+          title: 'Mapa',
+          text: 'Tus cuentas dibujadas: a la izquierda quién te debe, en el centro tu empresa y a la derecha a quién le debés. Si hay una propuesta, cada cuenta dice cuánto se cancela.',
         },
       ],
     },
     privacy: {
       title: 'Privacidad',
       items: [
-        'Ves solo tus propias cuentas y las cadenas donde participás.',
-        'Tus contrapartes directas aparecen con nombre. Del resto se ve el rubro.',
-        'Los montos de tramos ajenos siempre dicen «Monto privado».',
-        'El administrador ve la red completa para detectar cadenas, pero la propuesta que recibe cada empresa tiene solo su información.',
+        'Ves solo tus propias cuentas: quién te debe, a quién le debés y cuánto se cancela.',
+        'De las demás empresas de una propuesta solo ves cuántas son y cuántas aceptaron.',
+        'Solo el equipo de Quadra ve la red completa, para poder encontrar los círculos.',
       ],
     },
     faq: {
@@ -120,7 +111,7 @@ export const GUIDE: Record<Lang, GuideContent> = {
       items: [
         {
           title: '¿Cómo se paga Quadra?',
-          text: 'Con una suscripción mensual fija, sin comisiones porcentuales ni intereses. Cargar obligaciones, recibir propuestas y votar están incluidos.',
+          text: 'Con una suscripción mensual fija, sin comisiones porcentuales ni intereses. Cargar tus cuentas, recibir propuestas y votar están incluidos.',
         },
         {
           title: '¿Qué pasa si una empresa de la cadena no acepta?',
@@ -136,11 +127,10 @@ export const GUIDE: Record<Lang, GuideContent> = {
         },
         {
           title: '¿Las otras empresas pueden ver mis deudas?',
-          text: 'No. Cada empresa ve los montos de los tramos donde participa. El resto aparece como «Monto privado».',
+          text: 'No. Cada empresa ve solo lo que le deben y lo que debe.',
         },
       ],
     },
-    demo: 'Esta es una demo con datos ficticios. Las demás empresas aceptan solas para que puedas ver el recorrido completo, y los documentos que adjuntes se simulan. Tu decisión, los saldos y el acta funcionan de verdad.',
   },
   en: {
     title: 'Quadra guide',
@@ -152,6 +142,7 @@ export const GUIDE: Record<Lang, GuideContent> = {
       text: 'Your company owes a supplier, that supplier owes another, and that one owes you. Nobody has cash to pay, yet a good part of those debts cancels out. It goes unnoticed because each company only looks at its own books. Quadra looks at the whole network.',
       example:
         'The builder owes the hardware store Bs\u00a0120,000. The hardware store owes the distributor Bs\u00a095,000, the distributor owes the carrier Bs\u00a080,000 and the carrier owes the builder Bs\u00a0110,000. Quadra detects the circle and proposes taking Bs\u00a080,000 off each debt, the smallest amount. Bs\u00a0320,000 is cancelled and nobody transfers money.',
+      left: '{amount} left',
     },
     steps: {
       title: 'How it works',
@@ -174,7 +165,7 @@ export const GUIDE: Record<Lang, GuideContent> = {
         },
         {
           title: 'It runs and the deed is issued',
-          text: 'Balances go down right away: the compensated part is extinguished and the rest stays in force. Quadra issues the compensation deed with the parties, the links and the amounts, ready to print.',
+          text: 'Balances go down right away: the compensated part is extinguished and the rest stays in force. Quadra issues the deed and each company gets its copy with its own accounts, ready to print.',
         },
       ],
     },
@@ -191,11 +182,7 @@ export const GUIDE: Record<Lang, GuideContent> = {
         },
         {
           title: 'Link',
-          text: 'Each debt inside a chain. If a link is missing (the question mark on the map), the chain does not close. That is why more companies in the network helps.',
-        },
-        {
-          title: 'Opportunity',
-          text: 'If you are the endpoint of an open chain, Quadra shows you which debt would close the circle. If that debt exists, you register it and the circle forms.',
+          text: 'Each debt inside a chain. If a link is missing, the chain does not close. That is why more companies in the network helps.',
         },
         {
           title: 'Compensable amount',
@@ -203,11 +190,7 @@ export const GUIDE: Record<Lang, GuideContent> = {
         },
         {
           title: 'Compensation deed',
-          text: 'The document that formalizes the agreement once everyone has accepted: number, date, parties with tax IDs, compensated links and residual balances.',
-        },
-        {
-          title: 'Protected identity',
-          text: 'Companies that are not your direct counterparty appear by sector, and their amounts as “Private amount”.',
+          text: 'The document that formalizes the agreement once everyone has accepted: number, date, your compensated accounts and the balances that remain.',
         },
       ],
     },
@@ -216,25 +199,24 @@ export const GUIDE: Record<Lang, GuideContent> = {
       items: [
         {
           title: 'My company',
-          text: 'What you can cancel, what you are owed, what you owe and your net position. Below are your chains with the votes on each proposal, and the opportunities that would close a circle. A compensated chain stays visible with its deed.',
+          text: 'What you are owed, what you owe and your balance. Below, what you can cancel today, to accept or reject, and your accounts company by company. Past proposals stay there with their deed.',
         },
         {
-          title: 'Obligations',
+          title: 'Accounts',
           text: 'Your receivables and payables, with invoice number, installments and due dates. This is also where you mark them as paid, void them, or attach contracts and invoices.',
         },
         {
-          title: 'My network',
-          text: 'The map around you: your company in the center, your counterparties by name and the rest with their identity protected. Closed chains, open chains and other invoices differ in color and stroke.',
+          title: 'Map',
+          text: 'Your accounts as a drawing: who owes you on the left, your company in the middle and who you owe on the right. If there is a proposal, each account says how much gets cancelled.',
         },
       ],
     },
     privacy: {
       title: 'Privacy',
       items: [
-        'You only see your own accounts and the chains you are part of.',
-        'Your direct counterparties appear by name. For the rest you see the sector.',
-        'Amounts on links that are not yours always read “Private amount”.',
-        'The administrator sees the whole network to detect chains, but the proposal each company receives only holds its own information.',
+        'You only see your own accounts: who owes you, who you owe and how much is cancelled.',
+        'About the other companies in a proposal you only see how many there are and how many accepted.',
+        'Only the Quadra team sees the whole network, so it can find the circles.',
       ],
     },
     faq: {
@@ -242,7 +224,7 @@ export const GUIDE: Record<Lang, GuideContent> = {
       items: [
         {
           title: 'How do I pay for Quadra?',
-          text: 'With a fixed monthly subscription, no percentage fees and no interest. Uploading obligations, receiving proposals and voting are included.',
+          text: 'With a fixed monthly subscription, no percentage fees and no interest. Adding your accounts, receiving proposals and voting are included.',
         },
         {
           title: 'What if a company in the chain does not accept?',
@@ -258,10 +240,9 @@ export const GUIDE: Record<Lang, GuideContent> = {
         },
         {
           title: 'Can other companies see my debts?',
-          text: 'No. Each company sees the amounts on the links it takes part in. The rest appears as “Private amount”.',
+          text: 'No. Each company only sees what it is owed and what it owes.',
         },
       ],
     },
-    demo: 'This is a demo with fictional data. The other companies accept automatically so you can see the whole flow, and the documents you attach are simulated. Your decision, the balances and the deed work for real.',
   },
 };

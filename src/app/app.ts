@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
@@ -19,6 +19,8 @@ interface NavItem {
 }
 
 const GUIDE: NavItem = { path: '/guia', key: 'nav.guide', icon: 'menu_book' };
+
+const DEMO: NavItem = { path: '/demo', key: 'nav.demo', icon: 'visibility' };
 
 const ADMIN_NAV: NavItem[] = [
   { path: '/admin', key: 'nav.admin', icon: 'admin_panel_settings' },
@@ -47,7 +49,6 @@ const COMPANY_NAV: NavItem[] = [
   ],
   templateUrl: './app.html',
   styleUrl: './app.css',
-  host: { '(window:scroll)': 'onScroll()' },
 })
 export class App {
   protected readonly auth = inject(AuthService);
@@ -65,11 +66,8 @@ export class App {
     { initialValue: this.document.location?.pathname ?? '/' },
   );
 
-  protected readonly onLanding = computed(() => this.url() === '/');
-  protected readonly scrolled = signal(false);
-
   protected readonly links = computed<NavItem[]>(() => {
-    if (!this.auth.isAuthenticated()) return [GUIDE];
+    if (!this.auth.isAuthenticated()) return [GUIDE, DEMO];
     return this.auth.isAdmin() ? ADMIN_NAV : COMPANY_NAV;
   });
 
@@ -78,15 +76,14 @@ export class App {
     return this.auth.isAdmin() ? '/admin' : '/dashboard';
   });
 
+  /** La portada abre en negro y la barra es parte de ella. */
+  protected readonly night = computed(() => this.url() === '/');
+
   constructor() {
     inject(MatIconRegistry).setDefaultFontSetClass('material-icons-outlined', 'mat-ligature-font');
     effect(() => {
       this.document.documentElement.lang = this.i18n.lang();
     });
-  }
-
-  protected onScroll(): void {
-    this.scrolled.set(this.document.documentElement.scrollTop > 40);
   }
 
   protected skipToContent(event: Event): void {

@@ -1,9 +1,9 @@
 <a class="skip-link" href="#contenido" (click)="skipToContent($event)">{{ 'nav.skip' | t }}</a>
 
-<header class="bar" [class.on-copper]="onLanding() && !scrolled()">
+<header class="bar" [class.night]="night()">
   <div class="bar-inner">
     <a class="brand" [routerLink]="homeLink()" aria-label="Quadra">
-      <app-quadra-mark class="brand-mark" [mono]="onLanding() && !scrolled()" />
+      <app-quadra-mark class="brand-mark" />
       <app-quadra-wordmark class="brand-word" />
     </a>
 
@@ -45,7 +45,12 @@
       </button>
 
       @if (auth.isAuthenticated()) {
-        <button type="button" class="tool" [matMenuTriggerFor]="userMenu" [attr.aria-label]="'nav.account' | t">
+        <button
+          type="button"
+          class="tool"
+          [matMenuTriggerFor]="userMenu"
+          [attr.aria-label]="'nav.account' | t"
+        >
           <mat-icon>account_circle</mat-icon>
         </button>
         <mat-menu #userMenu="matMenu" xPosition="before">
@@ -55,23 +60,33 @@
             }
             <span>{{ auth.currentUser()?.email }}</span>
           </div>
-          <button mat-menu-item (click)="auth.logout()">
+          <button mat-menu-item (click)="demo.isDemo() ? demo.exit() : auth.logout()">
             <mat-icon>logout</mat-icon>
             <span>{{ 'nav.logout' | t }}</span>
           </button>
         </mat-menu>
       }
 
-      <button type="button" class="tool nav-menu-btn" [matMenuTriggerFor]="navMenu" [attr.aria-label]="'nav.menu' | t">
+      <button
+        type="button"
+        class="tool nav-menu-btn"
+        [matMenuTriggerFor]="navMenu"
+        [attr.aria-label]="'nav.menu' | t"
+      >
         <mat-icon>menu</mat-icon>
       </button>
       <mat-menu #navMenu="matMenu" xPosition="before">
         @for (l of links(); track l.path) {
-          <a mat-menu-item [routerLink]="l.path"><mat-icon>{{ l.icon }}</mat-icon>{{ l.key | t }}</a>
+          <a mat-menu-item [routerLink]="l.path"
+            ><mat-icon>{{ l.icon }}</mat-icon
+            >{{ l.key | t }}</a
+          >
         }
         @if (!auth.isAuthenticated()) {
           <a mat-menu-item routerLink="/login"><mat-icon>login</mat-icon>{{ 'nav.login' | t }}</a>
-          <a mat-menu-item routerLink="/register"><mat-icon>how_to_reg</mat-icon>{{ 'nav.register' | t }}</a>
+          <a mat-menu-item routerLink="/register"
+            ><mat-icon>how_to_reg</mat-icon>{{ 'nav.register' | t }}</a
+          >
         }
       </mat-menu>
     </div>
@@ -79,8 +94,10 @@
 </header>
 
 @if (demo.isDemo()) {
-  <div class="demo-banner" role="status">
-    <span>{{ 'demo.banner' | t }}</span>
+  <div class="demo-bar">
+    @if (auth.currentUser()?.company_name; as name) {
+      <span>{{ 'demo.viewing' | t: { name } }}</span>
+    }
     <button type="button" (click)="demo.exit()">{{ 'demo.exit' | t }}</button>
   </div>
 }

@@ -1,17 +1,24 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { I18nService } from '../../core/i18n';
+import { QuadraMarkComponent } from '../../shared/quadra-mark.component';
 import { LANDING } from './landing.content';
 import { CIRCLE, RESULT, bs } from './sample-circle';
 
-/** Acta de muestra. Repite la estructura de ActaDialogComponent con el círculo de ejemplo. */
+/** El acta como la recibe la ferretería. Repite la estructura de ActaDialogComponent. */
 @Component({
   selector: 'app-acta-sheet',
+  imports: [QuadraMarkComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article>
       <header>
-        <h3>{{ copy().heading }}</h3>
-        <p>AC-00001 <span>{{ copy().sample }}</span></p>
+        <div>
+          <h3>{{ copy().heading }}</h3>
+          <p>
+            AC-00001 <span>{{ copy().copy }}</span>
+          </p>
+        </div>
+        <app-quadra-mark class="seal" />
       </header>
       <table>
         <thead>
@@ -51,35 +58,40 @@ import { CIRCLE, RESULT, bs } from './sample-circle';
       padding: clamp(24px, 3.4vw, 56px);
       border-radius: 4px;
       background: #fff;
-      color: #17191d;
+      color: #17181c;
       box-shadow:
-        0 2px 5px rgb(23 25 29 / 0.14),
-        0 28px 56px -28px rgb(23 25 29 / 0.32);
+        0 2px 5px rgb(23 24 28 / 0.14),
+        0 28px 56px -28px rgb(23 24 28 / 0.32);
     }
     header {
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
-      align-items: baseline;
-      gap: 6px 24px;
+      align-items: flex-start;
+      gap: 24px;
       margin-bottom: 28px;
+    }
+    .seal {
+      flex: none;
+      width: clamp(64px, 7vw, 92px);
+      aspect-ratio: 1;
+      --q-text: #17181c;
+      --q-ground: #fff;
     }
     h3 {
       margin: 0;
       font-size: clamp(1.25rem, 2vw, 1.625rem);
-      font-weight: 640;
-      font-stretch: 106%;
+      font-weight: 560;
       letter-spacing: -0.02em;
       line-height: 1.15;
     }
     header p {
-      margin: 0;
-      color: #96481f;
-      font-weight: 640;
+      margin: 8px 0 0;
+      color: #9b5031;
+      font-weight: 560;
     }
     header span {
       margin-left: 10px;
-      color: #535a62;
+      color: #58575c;
       font-weight: 450;
     }
     table {
@@ -89,12 +101,12 @@ import { CIRCLE, RESULT, bs } from './sample-circle';
     th,
     td {
       padding: 12px 12px 12px 0;
-      border-bottom: 1px solid #d3d9de;
+      border-bottom: 1px solid #e2dfdc;
       text-align: left;
       white-space: nowrap;
     }
     th {
-      color: #535a62;
+      color: #58575c;
       font-size: 0.875rem;
       font-weight: 550;
       line-height: 1.25;
@@ -109,7 +121,7 @@ import { CIRCLE, RESULT, bs } from './sample-circle';
     }
     td:nth-child(4) {
       color: #1c6a45;
-      font-weight: 640;
+      font-weight: 560;
     }
     .total {
       display: flex;
@@ -118,18 +130,17 @@ import { CIRCLE, RESULT, bs } from './sample-circle';
       align-items: baseline;
       gap: 4px 20px;
       margin: 24px 0 0;
-      font-weight: 600;
+      font-weight: 560;
     }
     .total strong {
       font-size: clamp(1.75rem, 3vw, 2.5rem);
-      font-weight: 660;
-      font-stretch: 108%;
+      font-weight: 560;
       letter-spacing: -0.03em;
     }
     .clause {
       max-width: 64ch;
       margin: 24px 0 0;
-      color: #535a62;
+      color: #58575c;
       font-size: 0.9375rem;
       line-height: 1.5;
     }
@@ -152,7 +163,7 @@ import { CIRCLE, RESULT, bs } from './sample-circle';
         grid-template-columns: auto 1fr;
         gap: 4px 6px;
         padding: 14px 0;
-        border-bottom: 1px solid #d3d9de;
+        border-bottom: 1px solid #e2dfdc;
       }
       td,
       td:nth-child(n + 3) {
@@ -161,7 +172,7 @@ import { CIRCLE, RESULT, bs } from './sample-circle';
         border: 0;
       }
       td:nth-child(-n + 2) {
-        font-weight: 620;
+        font-weight: 560;
       }
       td:nth-child(2)::before {
         content: '→ ';
@@ -173,7 +184,7 @@ import { CIRCLE, RESULT, bs } from './sample-circle';
       }
       td[data-label]::before {
         content: attr(data-label);
-        color: #535a62;
+        color: #58575c;
         font-weight: 450;
       }
     }
@@ -187,14 +198,14 @@ export class ActaSheetComponent {
   protected readonly rows = computed(() => {
     const lang = this.i18n.lang();
     const { companies } = this.content();
-    return CIRCLE.map((d) => ({
-      debtor: companies[d.debtor].name,
-      creditor: companies[d.creditor].name,
+    return CIRCLE.filter((d) => d.debtor === 'hardware' || d.creditor === 'hardware').map((d) => ({
+      debtor: companies[d.debtor],
+      creditor: companies[d.creditor],
       before: bs(d.amount, lang),
       cancelled: bs(RESULT.perDebt, lang),
       residual: bs(d.amount - RESULT.perDebt, lang),
     }));
   });
 
-  protected readonly total = computed(() => bs(RESULT.cancelled, this.i18n.lang()));
+  protected readonly total = computed(() => bs(RESULT.perDebt, this.i18n.lang()));
 }

@@ -12,7 +12,7 @@ const GAP = 23;
   template: `
     <svg viewBox="0 0 700 700" fill="none" stroke-width="62" stroke-linecap="round" aria-hidden="true">
       @for (arc of arcs(); track $index) {
-        <path [class.done]="$index < done()" [attr.d]="arc" />
+        <path pathLength="1" [style.--i]="$index" [class.done]="$index < done()" [attr.d]="arc" />
       }
     </svg>
   `,
@@ -26,10 +26,19 @@ const GAP = 23;
     }
     path {
       stroke: var(--q-line);
+      stroke-dasharray: 1 2;
       transition: stroke 240ms ease;
+      animation: draw 520ms var(--q-ease-out) both;
+      animation-delay: calc(var(--i) * 70ms);
+    }
+    @keyframes draw {
+      from {
+        stroke-dashoffset: 1;
+        opacity: 0;
+      }
     }
     .done {
-      stroke: var(--q-copper);
+      stroke: var(--q-orange);
     }
     :host(.complete) .done {
       stroke: var(--q-positive);

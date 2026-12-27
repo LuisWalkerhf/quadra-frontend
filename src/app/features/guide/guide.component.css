@@ -15,10 +15,9 @@ header {
 
 h1 {
   margin: 0;
-  font-size: clamp(2.5rem, 5vw, 4.5rem);
-  font-weight: 650;
-  font-stretch: 110%;
-  letter-spacing: -0.035em;
+  font-size: clamp(2.75rem, 7vw, 6.5rem);
+  font-weight: 560;
+  letter-spacing: -0.055em;
   line-height: 1;
 }
 
@@ -51,15 +50,21 @@ nav ul {
 nav a {
   display: block;
   padding: 8px 0;
-  color: var(--q-text);
+  color: var(--q-muted);
   font-size: 1.0625rem;
-  font-weight: 550;
   text-decoration: none;
+  transition: color 180ms ease;
 }
 
-nav a:hover {
-  color: var(--q-accent-text);
-  text-decoration: underline;
+nav a[aria-current] {
+  color: var(--q-text);
+  font-weight: 560;
+}
+
+@media (hover: hover) {
+  nav a:hover {
+    color: var(--q-text);
+  }
 }
 
 /* ---- Lectura ---- */
@@ -72,18 +77,17 @@ article {
 
 h2 {
   margin: 0 0 20px;
-  font-size: clamp(1.75rem, 2.8vw, 2.375rem);
-  font-weight: 640;
-  font-stretch: 108%;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
+  font-size: clamp(1.875rem, 3.2vw, 2.875rem);
+  font-weight: 560;
+  letter-spacing: -0.042em;
+  line-height: 1.05;
 }
 
 h3,
 dt {
   margin: 0;
   font-size: 1.1875rem;
-  font-weight: 620;
+  font-weight: 560;
   letter-spacing: -0.01em;
   line-height: 1.35;
 }
@@ -107,12 +111,65 @@ section > h3 + p {
   margin-top: 6px;
 }
 
-article .example {
-  margin-top: 24px;
-  padding: 24px 28px;
-  border-radius: var(--q-radius);
+section > p + p {
+  margin-top: 16px;
+}
+
+/* ---- Las cuatro deudas del ejemplo ---- */
+.debts {
+  display: grid;
+  gap: 20px;
+  margin: 32px 0 0;
+  padding: clamp(20px, 3vw, 36px);
+  border-radius: 28px;
   background: var(--q-mist);
-  color: var(--q-text);
+  list-style: none;
+}
+
+.debts li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 16px;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.left {
+  font-weight: 560;
+}
+
+.bar {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 44px;
+}
+
+.bar span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 12px;
+}
+
+.whole {
+  background: var(--q-text);
+}
+
+/* Primero se ve la deuda entera; después el descuento la cubre desde la izquierda */
+.cut {
+  display: flex;
+  align-items: center;
+  padding-left: 14px;
+  background: var(--q-orange);
+  color: var(--q-on-orange);
+  font-weight: 560;
+  white-space: nowrap;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 760ms var(--q-ease-in-out);
+  transition-delay: calc(420ms + var(--i) * 110ms);
+}
+
+.seen .cut {
+  clip-path: inset(0);
 }
 
 ol {
@@ -127,7 +184,7 @@ ol li {
 ol li::marker {
   color: var(--q-accent-text);
   font-size: 1.1875rem;
-  font-weight: 640;
+  font-weight: 560;
 }
 
 ol li p {
@@ -161,12 +218,6 @@ dd {
   color: var(--q-accent-text);
 }
 
-.demo-note {
-  padding-top: 24px;
-  border-top: 1px solid var(--q-line);
-  font-size: 1rem;
-}
-
 @media (max-width: 860px) {
   .guide {
     grid-template-columns: minmax(0, 1fr);
@@ -184,7 +235,4 @@ dd {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  article .example {
-    padding: 20px;
-  }
 }

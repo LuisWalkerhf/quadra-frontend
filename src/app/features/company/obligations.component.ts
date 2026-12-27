@@ -14,6 +14,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { MoneyPipe } from '../../core/format';
+import { apiError } from '../../core/api-error';
 import { I18nService, TranslatePipe } from '../../core/i18n';
 import { ImportDialogComponent } from './import-dialog.component';
 import {
@@ -187,7 +188,7 @@ export class ObligationsComponent {
         this.reload();
       },
       error: (err) =>
-        this.snack.open(err.error?.detail ?? this.i18n.t('ob.err.cancel'), 'OK', {
+        this.snack.open(apiError(err, this.i18n.t('ob.err.cancel')), 'OK', {
           duration: 4000,
         }),
     });
@@ -202,7 +203,7 @@ export class ObligationsComponent {
         this.reload();
       },
       error: (err) =>
-        this.snack.open(err.error?.detail ?? this.i18n.t('ob.err.update'), 'OK', {
+        this.snack.open(apiError(err, this.i18n.t('ob.err.update')), 'OK', {
           duration: 4000,
         }),
     });
@@ -218,7 +219,7 @@ export class ObligationsComponent {
             duration: 3000,
           }),
         error: (err) =>
-          this.snack.open(err.error?.detail ?? this.i18n.t('ob.err.doc'), 'OK', {
+          this.snack.open(apiError(err, this.i18n.t('ob.err.doc')), 'OK', {
             duration: 4000,
           }),
       });
@@ -262,7 +263,7 @@ export class ObligationsComponent {
         },
         error: (err) => {
           this.saving.set(false);
-          this.snack.open(err.error?.detail ?? this.i18n.t('ob.err.create'), 'OK', {
+          this.snack.open(apiError(err, this.i18n.t('ob.err.create')), 'OK', {
             duration: 4000,
           });
         },

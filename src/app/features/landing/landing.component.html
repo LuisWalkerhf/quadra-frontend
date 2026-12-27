@@ -1,55 +1,64 @@
 <ng-template #actions>
   <div class="actions">
     @if (auth.isAuthenticated()) {
-      <a class="q-btn q-btn--ink" [routerLink]="homeLink()">{{ copy().hero.panel }}</a>
+      <a class="q-btn" [routerLink]="homeLink()">{{ copy().hero.panel }}</a>
     } @else {
-      <a class="q-btn q-btn--ink" routerLink="/register">{{ copy().hero.register }}</a>
+      <a class="q-btn" routerLink="/register">{{ copy().hero.register }}</a>
     }
-    <button type="button" class="q-btn q-btn--ghost" (click)="demo.enter()">{{ copy().hero.demo }}</button>
+    <a class="q-btn q-btn--ghost" routerLink="/demo">{{ copy().hero.demo }}</a>
   </div>
 </ng-template>
 
-<section class="hero">
+<section class="hero night">
   <div class="wrap">
-    <div class="offer">
-      <h1>{{ copy().hero.title }}</h1>
+    <div class="intro">
+      <h1>
+        {{ headline() }}<em>{{ copy().hero.accent }}</em>
+      </h1>
       <p>{{ copy().hero.text }}</p>
       <ng-container [ngTemplateOutlet]="actions" />
     </div>
-    <app-debt-ring class="hero-ring" />
+    <app-ring-3d class="logo" [size]="0.38" />
   </div>
 </section>
 
-<section class="problem">
+<section>
+  <app-circle class="wrap" />
+</section>
+
+<section class="soft">
   <div class="wrap">
-    <h2>{{ copy().problem.quote }}</h2>
-    <div class="problem-text">
-      <p>{{ copy().problem.text }}</p>
-      <p>{{ copy().problem.cause }}</p>
-    </div>
+    <h2>{{ copy().steps.title }}</h2>
+    <ol class="steps">
+      @for (s of copy().steps.items; track $index) {
+        <li>
+          <h3>{{ s.title }}</h3>
+          <p>{{ s.text }}</p>
+        </li>
+      }
+    </ol>
+    <a class="q-btn q-btn--ghost" routerLink="/guia">{{ copy().steps.guide }}</a>
   </div>
 </section>
 
-<section class="how">
-  <app-how-steps class="wrap" />
-</section>
-
-<section class="privacy">
-  <app-privacy-view class="wrap" />
-</section>
-
-<section class="acta">
-  <div class="wrap">
-    <div class="acta-text">
+<section>
+  <div class="wrap acta">
+    <div>
       <h2>{{ copy().acta.title }}</h2>
-      <p>{{ copy().acta.text }}</p>
+      <p class="lead">{{ copy().acta.text }}</p>
     </div>
-    <app-acta-sheet />
+    <div class="desk" appSeen>
+      <app-acta-sheet />
+    </div>
   </div>
+</section>
+
+<section class="flush">
+  <app-ceiling class="wrap" />
 </section>
 
 <section class="compare">
-  <div class="wrap">
+  <div class="wrap" appSeen>
     <h2>{{ copy().compare.title }}</h2>
     <p class="lead">{{ copy().compare.text }}</p>
     <table>
@@ -75,21 +84,8 @@
   </div>
 </section>
 
-<section class="sectors">
-  <div class="wrap">
-    <h2>{{ copy().sectors.title }}</h2>
-    <p class="lead">{{ copy().sectors.text }}</p>
-    <ul>
-      @for (s of copy().sectors.rows; track s.name) {
-        <li>
-          <h3>{{ s.name }}</h3>
-          <p><span>{{ copy().sectors.owedBy }}</span> {{ s.owedBy }}</p>
-          <p><span>{{ copy().sectors.owesTo }}</span> {{ s.owesTo }}</p>
-        </li>
-      }
-    </ul>
-    <p class="more">{{ copy().sectors.more }}</p>
-  </div>
+<section class="soft">
+  <app-sectors class="wrap" />
 </section>
 
 <section class="faq">
@@ -106,21 +102,19 @@
   </div>
 </section>
 
-<section class="why">
-  <div class="wrap">
-    <h2>{{ copy().why.vision }}</h2>
-    <p>{{ copy().why.mission }}</p>
-  </div>
-</section>
-
-<section class="close">
-  <div class="wrap">
+<section class="close night">
+  <app-ring-field />
+  <div class="wrap offer">
     <h2>{{ copy().close.title }}</h2>
     <p>{{ copy().close.text }}</p>
     <ng-container [ngTemplateOutlet]="actions" />
   </div>
+</section>
 
-  <footer class="wrap">
+<footer class="night">
+  <div class="wrap">
+    <p class="vision">{{ copy().why.vision }}</p>
+    <p class="mission">{{ copy().why.mission }}</p>
     <div class="footer-row">
       <span>{{ copy().footer.place }}</span>
       <nav aria-label="Quadra">
@@ -131,7 +125,6 @@
         }
       </nav>
     </div>
-    <p>{{ copy().footer.sample }}</p>
-    <app-quadra-wordmark />
-  </footer>
-</section>
+    <app-quadra-wordmark appSeen />
+  </div>
+</footer>

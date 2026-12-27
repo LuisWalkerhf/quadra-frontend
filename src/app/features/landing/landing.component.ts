@@ -2,14 +2,16 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
-import { DemoService } from '../../core/demo.service';
 import { I18nService } from '../../core/i18n';
+import { SeenDirective } from '../../shared/motion';
 import { QuadraWordmarkComponent } from '../../shared/quadra-wordmark.component';
+import { Ring3dComponent } from '../../shared/ring-3d/ring-3d.component';
+import { RingFieldComponent } from '../../shared/ring-field.component';
 import { ActaSheetComponent } from './acta-sheet.component';
-import { DebtRingComponent } from './debt-ring.component';
-import { HowStepsComponent } from './how-steps.component';
+import { CeilingComponent } from './ceiling.component';
+import { CircleComponent } from './circle.component';
 import { LANDING } from './landing.content';
-import { PrivacyViewComponent } from './privacy-view.component';
+import { SectorsComponent } from './sectors.component';
 
 @Component({
   selector: 'app-landing',
@@ -17,10 +19,13 @@ import { PrivacyViewComponent } from './privacy-view.component';
     NgTemplateOutlet,
     RouterLink,
     ActaSheetComponent,
-    DebtRingComponent,
-    HowStepsComponent,
-    PrivacyViewComponent,
+    CeilingComponent,
+    CircleComponent,
     QuadraWordmarkComponent,
+    Ring3dComponent,
+    RingFieldComponent,
+    SectorsComponent,
+    SeenDirective,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './landing.component.html',
@@ -28,9 +33,13 @@ import { PrivacyViewComponent } from './privacy-view.component';
 })
 export class LandingComponent {
   protected readonly auth = inject(AuthService);
-  protected readonly demo = inject(DemoService);
   private readonly i18n = inject(I18nService);
 
   protected readonly copy = computed(() => LANDING[this.i18n.lang()]);
+  /** El título partido en dos para pintar solo el final. */
+  protected readonly headline = computed(() => {
+    const { title, accent } = this.copy().hero;
+    return title.slice(0, title.length - accent.length);
+  });
   protected readonly homeLink = computed(() => (this.auth.isAdmin() ? '/admin' : '/dashboard'));
 }

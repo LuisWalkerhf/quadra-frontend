@@ -2,8 +2,8 @@ import { money } from '../../core/format';
 import { Lang } from '../../core/i18n';
 
 /**
- * Círculo de ejemplo que recorre toda la landing (hero, propuesta, privacidad y acta).
- * Las empresas y los montos son ficticios. Cambiar un monto aquí actualiza toda la página.
+ * Círculo de ejemplo de la portada: lo usan el dibujo, su tabla y el acta.
+ * Cambiar un monto aquí actualiza toda la página.
  *
  * El orden importa: cada empresa le debe a la siguiente y la última le debe a la primera.
  */

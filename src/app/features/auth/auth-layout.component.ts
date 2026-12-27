@@ -1,16 +1,16 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TranslatePipe } from '../../core/i18n';
-import { QuadraMarkComponent } from '../../shared/quadra-mark.component';
+import { RingFieldComponent } from '../../shared/ring-field.component';
 
 /** Marco de las pantallas de ingreso y registro: marca a la izquierda, formulario a la derecha. */
 @Component({
   selector: 'app-auth-layout',
-  imports: [QuadraMarkComponent, TranslatePipe],
+  imports: [RingFieldComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <aside>
-      <app-quadra-mark mono class="mark" />
-      <p class="claim">{{ 'auth.claim' | t }}</p>
+    <aside class="lead-panel night">
+      <app-ring-field />
+      <p class="claim">{{ 'auth.claim' | t }} <em>{{ 'auth.claimAccent' | t }}</em></p>
       <ul>
         @for (key of points(); track key) {
           <li>{{ key | t }}</li>
@@ -24,48 +24,46 @@ import { QuadraMarkComponent } from '../../shared/quadra-mark.component';
   styles: `
     :host {
       display: grid;
-      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
       min-height: calc(100svh - var(--q-header));
+      padding: 16px;
     }
     aside {
       position: relative;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      padding: 56px clamp(32px, 4vw, 64px) 56px var(--auth-edge);
-      background: var(--q-copper);
-      color: var(--q-on-copper);
-      overflow: hidden;
-      --auth-edge: max(var(--q-gutter), calc((100vw - var(--q-measure)) / 2));
-    }
-    .mark {
-      position: absolute;
-      top: -14%;
-      right: -22%;
-      width: min(84%, 560px);
-      color: var(--q-copper-deep);
+      min-height: 620px;
+      padding: clamp(32px, 3.6vw, 60px);
+      border-radius: 28px;
+      --ring-size: 118%;
+      --ring-top: 14%;
+      --ring-left: 64%;
     }
     .claim {
       position: relative;
-      max-width: 11em;
+      max-width: 10em;
       margin: 0;
-      font-size: clamp(2rem, 3.3vw, 3.25rem);
-      font-weight: 650;
-      font-stretch: 110%;
-      letter-spacing: -0.03em;
+      font-size: clamp(2rem, 3.4vw, 3.5rem);
+      font-weight: 520;
+      letter-spacing: -0.045em;
       line-height: 1.02;
       text-wrap: balance;
+    }
+    em {
+      color: var(--q-accent-text);
+      font-style: normal;
     }
     ul {
       position: relative;
       display: grid;
       gap: 8px;
       max-width: 44ch;
-      margin: 28px 0 0;
+      margin: 24px 0 0;
       padding: 0;
       list-style: none;
-      color: var(--q-on-copper-muted);
       font-size: 1.0625rem;
+      color: var(--q-muted);
       line-height: 1.45;
     }
     .content {
@@ -77,6 +75,7 @@ import { QuadraMarkComponent } from '../../shared/quadra-mark.component';
     @media (max-width: 900px) {
       :host {
         grid-template-columns: minmax(0, 1fr);
+        padding: 0;
       }
       aside {
         display: none;
